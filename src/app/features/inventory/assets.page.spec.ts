@@ -102,7 +102,7 @@ describe('AssetsPage', () => {
   it('shows the totals and distributions of the summary', async () => {
     const { element } = await render();
     const cards = Array.from(element.querySelectorAll('app-kpi-card')).map((card) =>
-      ['.kpi-label', '.kpi-value', '.kpi-detail']
+      ['.kpi-label', '.kpi-note', '.kpi-value', '.kpi-detail']
         .map((part) => card.querySelector(part)?.textContent?.trim() ?? '')
         .filter(Boolean)
         .join(' · '),
@@ -111,7 +111,7 @@ describe('AssetsPage', () => {
       'Total de activos · 3',
       'Criticidad alta · 1',
       'Responsables asignados · 1 · 1 sin responsable',
-      'Con vulnerabilidades abiertas · 2 · 1 con KEV',
+      'Con vulnerabilidades · Abiertas · 2 · 1 con KEV',
     ]);
     const classes = Array.from(
       element.querySelectorAll('.distribution-row strong:first-child'),

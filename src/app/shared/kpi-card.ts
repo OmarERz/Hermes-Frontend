@@ -1,4 +1,17 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import {
+  afterNextRender,
+  booleanAttribute,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { LucideDynamicIcon, LucideIconInput } from '@lucide/angular';
 import { AyudaTooltip } from '../componentes/ayuda-tooltip/ayuda-tooltip';
 import type { LoadStatus } from './async-state';
@@ -23,6 +36,12 @@ export function kpiState(status: LoadStatus): KpiState {
  * the length of the labels. Figures use tabular numbers. A missing value (null) reads «—»; while loading, a
  * placeholder bar with «Cargando…» for screen readers; on an error, «Sin datos». Anything projected (a chip, a small
  * button) goes next to the value. Put the cards in a `.kpi-grid` (src/styles/kpi.css).
+ * Label rules (VDE-7, F19.11), so a row of cards never holds a tall block of wrapped text:
+ * - a label the screen writes is short: it fits in two lines at any width, and a longer idea goes in a visible `note`
+ *   (or in `help`); the value fits in one line;
+ * - a label that does not fit (one that comes from the API, like the metric names) is cut at two lines, and then its
+ *   full text goes in the help button, which the keyboard and touch reach, ahead of the help text if there is one.
+ * The e2e layout guard (e2e/layout.spec.ts) measures the lines and checks that a cut label can be read whole.
  */
 @Component({
   selector: 'app-kpi-card',
@@ -40,8 +59,10 @@ export function kpiState(status: LoadStatus): KpiState {
       ></span>
     }
     <span class="kpi-label"
-      >{{ label() }}
-      @if (help(); as text) {
+      ><span #labelText class="kpi-label-text" [attr.data-clamped]="clamped() || null"
+        >{{ label() }}
+      </span>
+      @if (helpText(); as text) {
         <app-ayuda-tooltip [texto]="text" />
       }
     </span>
@@ -146,20 +167,33 @@ export function kpiState(status: LoadStatus): KpiState {
       background: var(--sev-low-bg);
       color: var(--sev-low-text);
     }
-    /* Block text with the help button inline at its end (it never drops to a line of its own). */
+    /*
+     * The text in two lines at most (VDE-7: a longer one is cut and read whole from the help button) and the help
+     * button beside it, never on a line of its own.
+     */
     .kpi-label {
       grid-row: 1;
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: var(--space-0-5);
       min-width: 0;
       color: var(--text-secondary);
       font-size: var(--text-xs);
       font-weight: var(--weight-semibold);
       line-height: var(--leading-snug);
+    }
+    .kpi-label-text {
+      display: -webkit-box;
+      min-width: 0;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
       text-wrap: pretty;
       overflow-wrap: anywhere;
     }
     .kpi-label app-ayuda-tooltip {
-      margin-left: var(--space-0-5);
+      flex: none;
     }
     .kpi-note {
       grid-row: 2;
@@ -288,6 +322,37 @@ export class KpiCard {
   readonly help = input<string | null>(null);
   /** A card inside a panel: soft fill, no shadow (G9). */
   readonly nested = input(false, { transform: booleanAttribute });
+
+  /** The label is cut at two lines (its full text then goes in the help button). */
+  readonly clamped = signal(false);
+  /** The help button's text: the help, or, when the label is cut, the full label ahead of it. */
+  readonly helpText = computed(() => {
+    const help = this.help();
+    if (!this.clamped()) return help;
+    return help ? `${this.label()}. ${help}` : this.label();
+  });
+  private readonly labelText = viewChild.required<ElementRef<HTMLElement>>('labelText');
+
+  constructor() {
+    const injector = inject(Injector);
+    const destroyRef = inject(DestroyRef);
+    // A new label is measured once it is on screen; a new width, whenever the text box changes size.
+    effect(() => {
+      this.label();
+      afterNextRender(() => this.measure(), { injector });
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.measure());
+      observer.observe(this.labelText().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  private measure(): void {
+    const text = this.labelText().nativeElement;
+    this.clamped.set(text.scrollHeight > text.clientHeight + 1);
+  }
 
   readonly missing = computed(() => {
     const value = this.value();

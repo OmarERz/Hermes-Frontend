@@ -10,6 +10,17 @@ describe('metric groups', () => {
     expect(groups[0].metrics.map((metric) => metric.key)).toEqual(['precision', 'noise_avoided']);
   });
 
+  it('draws a value with words in the smaller text size and a figure with its unit as a number', () => {
+    const [group] = groupMetrics([
+      { key: 'judge_ladder_level', label: 'Escalera', value: '0 · Normal', unit: null },
+      { key: 'judge_adjustment_avg', label: 'Ajuste', value: '3.5', unit: 'puntos' },
+    ]);
+    expect(group.metrics.map((metric) => [metric.key, metric.kind])).toEqual([
+      ['judge_ladder_level', 'text'],
+      ['judge_adjustment_avg', 'number'],
+    ]);
+  });
+
   it('shows the value with its unit, as the backend formatted it', () => {
     expect(metricValue({ key: 'a', label: 'A', value: '3.5', unit: 'puntos' })).toBe('3.5 puntos');
     expect(metricValue({ key: 'b', label: 'B', value: '7', unit: null })).toBe('7');

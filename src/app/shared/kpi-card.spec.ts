@@ -102,6 +102,58 @@ describe('KpiCard', () => {
     ).toBe('Ayuda: Fuentes que Hermes lee.');
     expect(card.querySelector('.kpi-value')?.classList).toContain('kpi-text');
   });
+
+  it('cuts a label longer than two lines and gives its full text in the help button (VDE-7)', async () => {
+    let notify: () => void = () => undefined;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe = observe;
+        disconnect = disconnect;
+      },
+    );
+    try {
+      const fixture = TestBed.createComponent(Host);
+      await fixture.whenStable();
+      const host = fixture.componentInstance;
+      const card = (fixture.nativeElement as HTMLElement).querySelector('app-kpi-card')!;
+      const label = card.querySelector('.kpi-label-text') as HTMLElement;
+      const help = () =>
+        card.querySelector('.kpi-label app-ayuda-tooltip button')?.getAttribute('aria-label');
+      const size = (scroll: number, client: number) => {
+        Object.defineProperty(label, 'scrollHeight', { configurable: true, value: scroll });
+        Object.defineProperty(label, 'clientHeight', { configurable: true, value: client });
+      };
+      expect(observe).toHaveBeenCalledWith(label);
+      expect(label.dataset['clamped']).toBeUndefined();
+
+      size(54, 36);
+      notify();
+      await fixture.whenStable();
+      expect(label.dataset['clamped']).toBe('true');
+      expect(help()).toBe('Ayuda: Activas');
+
+      host.help.set('Fuentes que Hermes lee.');
+      await fixture.whenStable();
+      expect(help()).toBe('Ayuda: Activas. Fuentes que Hermes lee.');
+
+      size(36, 36);
+      notify();
+      await fixture.whenStable();
+      expect(label.dataset['clamped']).toBeUndefined();
+      expect(help()).toBe('Ayuda: Fuentes que Hermes lee.');
+
+      fixture.destroy();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('kpiState', () => {

@@ -732,3 +732,68 @@ function inPage(options: InPageOptions): LayoutResult {
     return { findings, pieces, expected };
   }
 }
+
+/** The text lines of an indicator card (app-kpi-card) as rendered: its label and its value. */
+export interface IndicatorLines {
+  label: string;
+  /** Lines of the label on screen (a cut label shows two). */
+  labelLines: number;
+  /** The label is cut at two lines (its text box is shorter than its content). */
+  clamped: boolean;
+  /** Accessible name of the card's help button («Ayuda: …»), or null without one. */
+  help: string | null;
+  value: string;
+  valueLines: number;
+}
+
+/** Indicator labels show two lines at most and values one (VDE-7); a longer idea goes in the card's note or help. */
+export const INDICATOR_LABEL_LINES = 2;
+export const INDICATOR_VALUE_LINES = 1;
+
+/**
+ * The lines of the label and the value of every visible indicator card on the page (VDE-7, F19.11). A line is a row of
+ * text boxes inside the element's own box: the text of the label (not its help button) and of the value (not the
+ * loading placeholder or its screen-reader text). The e2e guard (e2e/layout.spec.ts) compares them with
+ * INDICATOR_LABEL_LINES and INDICATOR_VALUE_LINES, and checks that a cut label is read whole from the help button.
+ */
+export function indicatorLines(page: Page): Promise<IndicatorLines[]> {
+  return page.evaluate(() => {
+    const SKIP = 'app-ayuda-tooltip, .kpi-sr-only, .kpi-placeholder';
+    const measure = (element: Element | null): { text: string; lines: number } => {
+      if (!element) return { text: '', lines: 0 };
+      const bottom = element.getBoundingClientRect().bottom;
+      const tops: number[] = [];
+      let text = '';
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim() || node.parentElement?.closest(SKIP)) continue;
+        text += node.textContent;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) {
+          // Lines past the bottom of a cut box are hidden.
+          if (rect.width < 1 || rect.height < 1 || rect.top >= bottom - 1) continue;
+          if (!tops.some((top) => Math.abs(top - rect.top) < rect.height / 2)) tops.push(rect.top);
+        }
+      }
+      return { text: text.replace(/\s+/g, ' ').trim(), lines: tops.length };
+    };
+    return [...document.querySelectorAll('app-kpi-card')]
+      .filter((card) => card.getClientRects().length > 0)
+      .map((card) => {
+        const box = card.querySelector('.kpi-label-text') ?? card.querySelector('.kpi-label');
+        const label = measure(box);
+        const value = measure(card.querySelector('.kpi-value'));
+        return {
+          label: label.text,
+          labelLines: label.lines,
+          clamped: !!box && box.scrollHeight > box.clientHeight + 1,
+          help:
+            card.querySelector('.kpi-label app-ayuda-tooltip button')?.getAttribute('aria-label') ??
+            null,
+          value: value.text,
+          valueLines: value.lines,
+        };
+      });
+  });
+}

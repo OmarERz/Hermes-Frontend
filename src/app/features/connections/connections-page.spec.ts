@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import type { Role } from '../../core/api/api-types';
-import { formatDateTime, formatShortDateTime } from '../../shared/labels';
+import { formatDate, formatDateTime, formatShortDateTime, formatTime } from '../../shared/labels';
 import { provideFakeSession } from '../../testing/fake-session';
 import {
   connectionDetail,
@@ -127,8 +127,12 @@ describe('ConnectionsPage', () => {
       '6',
       '4',
       '2',
-      formatDateTime(CHECKED),
+      formatTime(CHECKED),
     ]);
+    // VDE-7: the time fits the indicator's line and the day goes in its note.
+    expect(text(element.querySelector('app-kpi-card:nth-child(4) .kpi-note'))).toBe(
+      formatDate(CHECKED),
+    );
     expect(text(element.querySelector('.connections-footnote'))).toContain('nunca se capturan');
   });
 
@@ -277,6 +281,7 @@ describe('ConnectionsPage', () => {
       '0',
       'Sin comprobar',
     ]);
+    expect(element.querySelector('app-kpi-card:nth-child(4) .kpi-note')).toBeNull();
   });
 });
 
