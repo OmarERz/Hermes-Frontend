@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * Spacing, type and radius come from the tokens of src/styles/tokens.css (F19.10, D-108: «que todos los paddings sean
- * uniformes»). This check fails on a raw length in those properties of any stylesheet of the front:
+ * Spacing, type, radius and shadows come from the tokens of src/styles/tokens.css (F19.10, D-108: «que todos los
+ * paddings sean uniformes»; F19.11, G9). This check fails on a raw value in those properties of any stylesheet of the
+ * front:
  * - padding*, margin*, gap, row-gap, column-gap: only var(--…) tokens, 0, auto, percentages and 1 px (a hairline
  *   nudge, like the margin: -1px of the visually hidden pattern);
  * - font-size: only var(--text-…), inherit, a percentage or a keyword;
- * - border-radius*: only var(--radius-…), 0, a percentage or 1 px.
+ * - border-radius*: only var(--radius-…), 0, a percentage or 1 px;
+ * - box-shadow, text-shadow: only the shadow tokens tokens.css defines (--shadow-…, --glow-…: three elevations, the
+ *   accent glow and the lines drawn with box-shadow), alone or several separated by commas, or none.
  * It reads every .css under src/ (tokens.css defines the tokens, so it is skipped) and the inline `styles` of the
  * components (.ts). A documented exception carries `tokens-exception: <why>` in a comment on its line or the line
  * above. Run by `npm run lint` (so by `npm run verify`, the local gate and CI), after its own cases (--self-test).
@@ -21,6 +24,16 @@ const SKIP = new Set([join(ROOT, 'src/styles/tokens.css')]);
 const SPACING =
   /^(padding|margin)(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$|^(row-|column-)?gap$/;
 const RADIUS = /^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/;
+const SHADOW = /^(box|text)-shadow$/;
+const KEYWORDS = new Set(['none', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+/** The shadow tokens: the --shadow-… and --glow-… custom properties src/styles/tokens.css defines. */
+const SHADOW_TOKENS = new Set(
+  [
+    ...readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/(--(?:shadow|glow)-[\w-]+)\s*:/g),
+  ].map((match) => match[1]),
+);
 /** A number with a unit (px, em, rem, any viewport or container unit…): only % is not a length here. */
 const LENGTH = /(^|[^\w.-])(-?\d*\.?\d+)([a-z]+)\b/gi;
 
@@ -34,9 +47,39 @@ function files(dir) {
   return found;
 }
 
-/** The raw lengths a declaration may not use; empty when it is fine. */
+/** A value split at its top-level commas (not the ones inside parentheses). */
+function layers(value) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let at = 0; at < value.length; at += 1) {
+    if (value[at] === '(') depth += 1;
+    else if (value[at] === ')') depth -= 1;
+    else if (value[at] === ',' && depth === 0) {
+      parts.push(value.slice(start, at).trim());
+      start = at + 1;
+    }
+  }
+  parts.push(value.slice(start).trim());
+  return parts;
+}
+
+/** The layers of a shadow that are not a shadow token of tokens.css; empty when it is fine. */
+function literalShadows(value) {
+  const bare = value.replace(/\s*!important\s*$/i, '').trim();
+  if (KEYWORDS.has(bare.toLowerCase())) return [];
+  return layers(bare)
+    .filter((layer) => {
+      const token = /^var\(\s*(--[\w-]+)\s*\)$/.exec(layer);
+      return !token || !SHADOW_TOKENS.has(token[1]);
+    })
+    .map((layer) => layer.replace(/\s+/g, ' '));
+}
+
+/** The raw values a declaration may not use (lengths, or literal shadow layers); empty when it is fine. */
 export function offending(property, value) {
   const name = property.toLowerCase();
+  if (SHADOW.test(name)) return literalShadows(value);
   const kind = SPACING.test(name)
     ? 'spacing'
     : name === 'font-size'
@@ -108,8 +151,9 @@ export function checkText(text, isTs) {
       const index = lineOf(base + offset);
       const near = `${lines[index]}\n${index > 0 ? lines[index - 1] : ''}`;
       if (/tokens-exception:\s*\S/.test(near)) continue;
+      const what = SHADOW.test(property.toLowerCase()) ? 'not a shadow token' : 'raw';
       problems.push(
-        `${index + 1}: ${property}: ${value.replace(/\s+/g, ' ').trim()} (raw ${bad.join(', ')})`,
+        `${index + 1}: ${property}: ${value.replace(/\s+/g, ' ').trim()} (${what} ${bad.join(', ')})`,
       );
     }
   }
@@ -137,6 +181,22 @@ function selfTest() {
     ['a {\n  height: 100dvh;\n  padding-block: 2svh;\n}', false, 1],
     ['a:hover,\nb:focus-visible {\n  margin: 0;\n}', false, 0],
     ['a { padding: var(--space-0-5) var(--text-2xs); }', false, 0],
+    ['a { box-shadow: 0 3px 10px #3510440a; }', false, 1],
+    ['a {\n  box-shadow: var(--shadow-1);\n  text-shadow: none;\n}', false, 0],
+    ['a {\n  box-shadow: var(--shadow-2), var(--glow-accent);\n}', false, 0],
+    [
+      'a {\n  box-shadow:\n    var(--shadow-3),\n    0 0 32px rgba(165, 55, 255, 0.12);\n}',
+      false,
+      1,
+    ],
+    ['a {\n  box-shadow: var(--shadow-card);\n  text-shadow: 0 1px 2px #000;\n}', false, 2],
+    ['a {\n  box-shadow: none !important;\n  transition: box-shadow 0.2s ease;\n}', false, 0],
+    ['@Component({ styles: `a { box-shadow: 0 0 0 1px red; }` })', true, 1],
+    [
+      'a {\n  /* tokens-exception: the native control */\n  box-shadow: inset 0 1px 0 #fff;\n}',
+      false,
+      0,
+    ],
   ];
   const failed = cases.filter(([text, isTs, count]) => checkText(text, isTs).length !== count);
   if (failed.length) {
@@ -161,11 +221,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   if (problems.length) {
     console.error(
-      `check-tokens: ${problems.length} declaration(s) with a raw length; use the tokens of src/styles/tokens.css ` +
+      `check-tokens: ${problems.length} declaration(s) with a raw length or a literal shadow; use the tokens of ` +
+        'src/styles/tokens.css ' +
         '(or add `tokens-exception: <why>` in a comment):',
     );
     for (const problem of problems) console.error(`  ${problem}`);
     process.exit(1);
   }
-  console.log(`check-tokens: ${paths.length} files, no raw spacing, font size or radius`);
+  console.log(`check-tokens: ${paths.length} files, no raw spacing, font size, radius or shadow`);
 }

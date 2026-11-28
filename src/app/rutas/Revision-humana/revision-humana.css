@@ -41,7 +41,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--surface, #fff);
-    box-shadow: 0 3px 12px #3510440a;
+    box-shadow: var(--shadow-1);
   }
   .table-scroll {
     max-width: 100%;
@@ -134,7 +134,7 @@
     border-radius: var(--radius-lg);
     background: var(--surface, #fff);
     color: var(--text-primary, #321044);
-    box-shadow: 0 20px 70px #0005;
+    box-shadow: var(--shadow-3);
   }
   .review-modal > header {
     display: flex;
@@ -354,7 +354,7 @@
       border: 1px solid var(--line, #e4e3ee);
       border-radius: var(--radius-md);
       background: var(--surface, #fff);
-      box-shadow: 0 3px 12px #3510440a;
+      box-shadow: var(--shadow-1);
     }
     .review-case-list {
       position: sticky;
@@ -651,7 +651,7 @@
   border-radius: var(--radius-xl);
   background: var(--surface);
   color: var(--text-primary);
-  box-shadow: 0 24px 80px rgba(8, 2, 18, 0.42);
+  box-shadow: var(--shadow-3);
 }
 .review-modal::backdrop {
   background: radial-gradient(ellipse at 50% 42%, rgba(42, 12, 59, 0.48), rgba(10, 3, 18, 0.68));
@@ -845,7 +845,7 @@
 .review-agent-proposal.selected {
   border: 2px solid var(--accent);
   padding: var(--space-3);
-  box-shadow: 0 0 14px var(--accent-wash);
+  box-shadow: var(--glow-accent);
 }
 .review-agent-proposal > header {
   display: flex;
@@ -997,7 +997,7 @@
 }
 .decision-option.selected {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-wash);
+  box-shadow: var(--glow-accent);
 }
 .decision-option input {
   flex: none;

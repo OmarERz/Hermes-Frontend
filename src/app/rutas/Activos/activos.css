@@ -73,7 +73,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: #fff;
-    box-shadow: 0 3px 10px #3510440a;
+    box-shadow: var(--shadow-1);
   }
   .action-row {
     display: flex;
@@ -658,7 +658,7 @@
     border-radius: var(--radius-lg);
     background: var(--surface, #fff);
     color: var(--text-primary, #321044);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-3);
   }
   .owner-dialog-card h2 {
     margin: 0;

@@ -78,7 +78,7 @@ select:focus-visible {
 }
 .changed {
   border-color: var(--accent) !important;
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: var(--shadow-bar-start);
 }
 /* The same inline inset as the number rows (a sub-card); with no icon, the text starts there too (F19.10). */
 .tool-setting {

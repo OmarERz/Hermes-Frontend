@@ -107,7 +107,18 @@
   --radius-xl: 20px; /* dialogs and featured cards */
   --radius-full: 999px;
 
-  /* Shadows (dark values; light ones below). --shadow-1 is the card shadow (--shadow-card, by theme). */
+  /*
+   * Shadows (G9): three elevations and the accent glow. Every box-shadow of the front is one of them, or several
+   * together (an elevation and the glow); scripts/check-tokens.mjs rejects a literal shadow. Dark values; the light
+   * ones below.
+   * - --shadow-1: a resting card or panel (--shadow-card, by theme; declared below);
+   * - --shadow-2: raised: a menu, dropdown, tooltip or floating bar, and the cards of the Sources carousel;
+   * - --shadow-3: a dialog, and the login card;
+   * - --glow-accent: the active, selected or hovered item, and the primary action.
+   * Three lines are drawn with box-shadow too, so they follow the radius and take no room; they are not elevations
+   * (declared below, from themed colours): --shadow-ring (the ring of a slider thumb), --shadow-bar-start (the bar of
+   * a changed field) and --shadow-edge-start (the edge of a sticky first column while its table scrolls).
+   */
   --shadow-2:
     0 16px 42px rgba(3, 0, 14, 0.48), 0 0 18px rgba(165, 55, 255, 0.12); /* menu, dropdown, tooltip */
   --shadow-3: 0 24px 80px rgba(8, 2, 18, 0.42); /* dialog */
@@ -145,6 +156,9 @@
 .app-shell,
 .app-shell .sidebar {
   --shadow-1: var(--shadow-card);
+  --shadow-ring: 0 0 0 2px var(--accent-violet);
+  --shadow-bar-start: inset 3px 0 0 var(--accent);
+  --shadow-edge-start: 8px 0 8px -8px var(--table-edge-shadow);
   --focus-ring: var(--focus-width) solid var(--focus);
 }
 

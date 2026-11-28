@@ -35,7 +35,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--surface, #fff);
-    box-shadow: 0 3px 12px #3510440a;
+    box-shadow: var(--shadow-1);
   }
   .history-panel > header {
     display: flex;

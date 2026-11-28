@@ -46,7 +46,7 @@
   border-color: var(--accent);
   background: var(--accent-gradient);
   color: #fff;
-  box-shadow: 0 0 18px rgba(255, 0, 157, 0.28);
+  box-shadow: var(--glow-accent);
 }
 .feed-filters.segmented > button[aria-pressed='true'] > svg,
 .feed-filters.segmented > button[aria-pressed='true'] span {

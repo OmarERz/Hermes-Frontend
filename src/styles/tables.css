@@ -144,17 +144,16 @@
   > *
   > tr
   > :first-child {
-  box-shadow: 8px 0 8px -8px var(--table-edge-shadow);
+  box-shadow: var(--shadow-edge-start);
 }
 
-/* Edges that hide columns (data-fade of appScrollFade): a soft shadow inside the scroller, under the cells. */
+/*
+ * Edges that hide columns (data-fade of appScrollFade): a soft shadow inside the scroller, under the cells, in
+ * --table-edge-shadow (a themed colour of src/styles.css).
+ */
 .app-shell .page-content .table-scroll:has(> .data-table) {
-  --table-edge-shadow: rgba(50, 16, 68, 0.28);
   background-repeat: no-repeat;
   background-size: var(--space-6) 100%;
-}
-.app-shell[data-theme='dark'] .page-content .table-scroll:has(> .data-table) {
-  --table-edge-shadow: rgba(3, 0, 14, 0.7);
 }
 .app-shell .page-content .table-scroll[data-fade='end']:has(> .data-table) {
   background-image: linear-gradient(to left, var(--table-edge-shadow), transparent);

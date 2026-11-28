@@ -69,6 +69,8 @@
   --sev-low-bg: rgba(43, 203, 119, 0.18);
   --chip-violet-text: #d9a8ff; /* 7.27:1 on --violet-wash over --surface */
   --shadow-card: 0 10px 28px rgba(3, 0, 14, 0.26), 0 0 18px rgba(165, 55, 255, 0.08);
+  /* Edges of a table that hides columns (src/styles/tables.css). */
+  --table-edge-shadow: rgba(3, 0, 14, 0.7);
   font-family:
     Inter,
     system-ui,
@@ -154,6 +156,7 @@ h3 {
   --sev-low-bg: #dcfce7;
   --chip-violet-text: #8d20b8; /* 5.98:1 on --violet-wash */
   --shadow-card: 0 3px 10px #3510440a;
+  --table-edge-shadow: rgba(50, 16, 68, 0.28);
 }
 
 .app-shell[data-theme='dark'] .workspace,
@@ -194,7 +197,7 @@ h3 {
   :is(.panel, .chart-card, .summary-grid article) {
   border-color: var(--border);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
 }
 .app-shell[data-theme='dark']
   :is(.agent-view, .stack-view, .assets-view)
@@ -528,7 +531,7 @@ h3 {
   border-color: var(--border);
   background: var(--surface);
   color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
 }
 .app-shell[data-theme='dark']
   :is(.agent-config-view, .agent-history-view, .recommendations-view, .human-review-view)
@@ -604,7 +607,7 @@ h3 {
   border-color: var(--accent);
   background: var(--accent-wash);
   color: #ffd6f2;
-  box-shadow: 0 0 10px rgba(255, 0, 157, 0.12);
+  box-shadow: var(--glow-accent);
 }
 .app-shell[data-theme='dark'] .agent-config-view .secondary-link {
   color: var(--accent-lilac);
@@ -720,7 +723,7 @@ h3 {
  * pagination and the segmented control). The .btn variants have their own hover and press (src/styles/buttons.css).
  */
 .app-shell .page-content button:not(:disabled, .btn):hover {
-  box-shadow: 0 4px 12px rgba(165, 55, 255, 0.16);
+  box-shadow: var(--glow-accent);
 }
 .app-shell .page-content button:disabled {
   cursor: not-allowed;
@@ -729,93 +732,6 @@ h3 {
   .app-shell .page-content :is(button, input, select, textarea) {
     transition: none;
   }
-}
-
-.pantalla {
-  background:
-    radial-gradient(ellipse at 20% 10%, rgba(165, 55, 255, 0.18), transparent 38%), #12091f;
-  color: #f8efff;
-}
-.pantalla .tarjeta {
-  border: 1px solid rgba(217, 168, 255, 0.2);
-  background: #29133f;
-  color: #f8efff;
-  box-shadow:
-    var(--shadow-3),
-    0 0 32px rgba(165, 55, 255, 0.12);
-}
-.pantalla .logo {
-  background: rgba(255, 0, 157, 0.16);
-  color: #ff55bd;
-}
-.pantalla .logo svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 2.2;
-}
-.pantalla .marca h1,
-.pantalla h2 {
-  color: #f8efff;
-}
-.pantalla .sub,
-.pantalla .marca p,
-.pantalla .demo {
-  color: #c3b1d5;
-}
-.pantalla label {
-  color: #e5d8ef;
-}
-.pantalla .campo input {
-  border-color: rgba(217, 168, 255, 0.28);
-  background: #1d1030;
-  color: #f8efff;
-  caret-color: #ff009d;
-}
-.pantalla .campo input:focus,
-.pantalla .campo input:valid {
-  border-color: #ff009d;
-  background: #211132;
-  box-shadow: 0 0 0 3px rgba(255, 0, 157, 0.12);
-}
-.pantalla .campo label {
-  color: #d0c0df;
-}
-.pantalla .campo .icono {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: #d9a8ff;
-  stroke-width: 1.8;
-}
-.pantalla .campo .ojo {
-  color: #e2a2ff;
-}
-.pantalla .error,
-.pantalla .error-general {
-  color: #ff9dbb;
-}
-.pantalla .error-general {
-  background: rgba(255, 54, 113, 0.14);
-}
-.pantalla .user-profile {
-  background: #ff009d;
-  box-shadow: 0 6px 22px rgba(255, 0, 157, 0.2);
-}
-.pantalla .user-profile:hover,
-.pantalla .user-profile:focus-visible {
-  background: #dc0088;
-  box-shadow: 0 0 18px rgba(255, 0, 157, 0.36);
-}
-.pantalla .user-profile-inner {
-  background: #321849;
-  color: #fff;
-}
-.pantalla .user-profile-inner svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
 }
 
 /* Retira solo los bordes decorativos de resúmenes informativos; se conserva el box model. */
@@ -950,7 +866,7 @@ h3 {
   border-color: var(--accent);
   background: var(--accent-wash);
   color: var(--accent);
-  box-shadow: 0 0 14px rgba(237, 7, 155, 0.18);
+  box-shadow: var(--glow-accent);
 }
 .app-shell .welcome-view .home-link-card:hover .home-card-arrow svg,
 .app-shell .welcome-view .home-link-card:focus-visible .home-card-arrow svg {
@@ -959,7 +875,7 @@ h3 {
 }
 .app-shell .welcome-view .home-link-card:active .home-card-arrow {
   transform: scale(0.96);
-  box-shadow: 0 0 6px rgba(237, 7, 155, 0.12);
+  box-shadow: var(--glow-accent);
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .welcome-view .home-card-arrow,
