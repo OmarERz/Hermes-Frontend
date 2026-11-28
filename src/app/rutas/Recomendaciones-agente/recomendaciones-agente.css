@@ -196,7 +196,7 @@
     color: #655a6e;
     text-align: center;
   }
-  @media (max-width: 650px) {
+  @media (max-width: 560px) {
     .conflict-banner {
       align-items: flex-start;
       flex-wrap: wrap;

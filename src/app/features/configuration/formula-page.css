@@ -50,7 +50,7 @@
   display: block;
   margin-top: var(--space-4);
 }
-@media (max-width: 900px) {
+@media (max-width: 850px) {
   .formula-grid {
     columns: 1;
   }

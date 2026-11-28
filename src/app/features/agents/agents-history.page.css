@@ -35,12 +35,12 @@ app-ticket-log {
   font-size: var(--text-sm);
   line-height: 1.45;
 }
-@media (max-width: 1439px) {
+@media (width < 1440px) {
   .detail-panel {
     max-height: none;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 560px) {
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

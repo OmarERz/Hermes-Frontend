@@ -109,7 +109,10 @@
   }
 }
 
-/* «Todas las columnas»: the priority columns of a table without a row detail, on demand. */
+/*
+ * «Todas las columnas»: the priority columns of a table without a row detail, on demand. The button goes away from
+ * --bp-all-columns (1600 px), the window where a page-wide table is 1200 px and shows .col-from-lg by itself.
+ */
 .app-shell .page-content .data-table.all-columns :is(.col-from-md, .col-from-lg) {
   display: table-cell;
 }

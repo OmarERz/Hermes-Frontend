@@ -292,7 +292,7 @@ app-sidebar-principal {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 560px) {
   .profile-copy {
     display: none;
   }
@@ -451,7 +451,7 @@ app-sidebar-principal {
     animation: none;
   }
 }
-@media (max-width: 680px) {
+@media (max-width: 560px) {
   .profile-copy {
     display: none;
   }

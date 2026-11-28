@@ -71,7 +71,7 @@ footer {
   gap: var(--space-2);
 }
 /* The actions are the shared .btn (src/styles/buttons.css). */
-@media (max-width: 650px) {
+@media (max-width: 560px) {
   .change-list article > div {
     grid-template-columns: 1fr;
   }

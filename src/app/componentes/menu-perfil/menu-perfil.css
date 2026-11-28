@@ -151,7 +151,7 @@
 .auth-unavailable[role='alert'] {
   color: #ffc4dc;
 }
-@media (max-width: 680px) {
+@media (max-width: 560px) {
   .sidebar-profile-menu .profile-copy {
     display: grid;
   }

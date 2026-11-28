@@ -204,7 +204,7 @@ legend {
   justify-content: flex-end;
   gap: var(--space-2);
 }
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .facts,
   .company-form {
     grid-template-columns: 1fr;

@@ -9,7 +9,7 @@
  * the nearest step (a tie goes up). Radii to the nearest --radius-* (a tie goes up), 100 px or more to
  * --radius-full. Weights 650, 750 and 800 become 700 (Inter is loaded at 400–700, so that is how they render).
  *
- * Breakpoints (media queries cannot read custom properties): 560 px (phone), 850 px (tablet), 1100 and 1440 px.
+ * Breakpoints: the --bp-* widths below (LAY-5).
  */
 :root {
   /* Spacing: 4 px steps, 8 px rhythm. */
@@ -71,6 +71,19 @@
 
   /* Icons: the size a control reserves room for (its padding is the icon plus the steps around it). */
   --icon-sm: 16px;
+
+  /*
+   * Breakpoints (LAY-5): every @media of the front, and every matchMedia() of a component, uses one of these widths,
+   * written out because a media query cannot read a custom property: max-width for «this wide or narrower» and
+   * min-width (or «width <» for its complement) above it. scripts/check-tokens.mjs rejects any other width, reading
+   * the list from here. A component that answers to its own width uses a container query instead (the indicator
+   * card, the four-indicator grid of src/styles/kpi.css, the priority columns of src/styles/tables.css).
+   */
+  --bp-phone: 560px; /* bottom bar, one column, 16 px panels and dialogs */
+  --bp-tablet: 850px; /* compact sidebar, narrower page padding */
+  --bp-laptop: 1100px; /* side columns stack, fewer columns in the grids */
+  --bp-wide: 1440px; /* side detail panels next to their list */
+  --bp-all-columns: 1600px; /* a page-wide table shows all its priority columns (1200 px of table) */
 
   /* Layout constants. */
   --page-max-w: 1800px;

@@ -146,7 +146,7 @@
     font-size: var(--text-sm);
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 560px) {
   .agent-config-view .config-grid {
     grid-template-columns: 1fr;
   }
@@ -423,7 +423,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .agent-config-view .config-summary {
     grid-template-columns: 1fr;
   }
@@ -432,7 +432,7 @@
     border-left: 0;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   .agent-config-view .profile-options {
     grid-template-columns: 1fr;
   }
@@ -648,7 +648,7 @@
     margin-top: var(--space-2);
   }
 }
-@media (max-width: 1150px) {
+@media (max-width: 1100px) {
   .agent-config-view .config-panel {
     grid-template-columns: minmax(0, 1.2fr) minmax(285px, 1fr);
   }
@@ -659,7 +659,7 @@
     max-height: 330px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .agent-config-view .config-panel {
     grid-template-columns: 1fr;
   }
@@ -675,7 +675,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   .agent-config-view .config-panel .profile-options {
     grid-template-columns: 1fr;
   }
@@ -918,7 +918,7 @@
     line-height: 1.4;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .agent-config-view .custom-config-panel {
     gap: var(--space-3);
     padding: var(--space-3);
