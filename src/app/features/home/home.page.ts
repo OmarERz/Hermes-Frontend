@@ -15,6 +15,7 @@ import { AsyncStateComponent } from '../../shared/async-state.component';
 import { formatDateTime } from '../../shared/labels';
 import { formatCount, formatPercent } from '../agents/formatting';
 import { SetupReminder } from '../setup/setup-reminder';
+import { CvssHermesChart } from './cvss-hermes-chart';
 import { HomeService, InventorySummary, TelemetrySummary, TicketSummary } from './home.service';
 
 /** What a summary card shows while its source loads or after it failed. */
@@ -31,7 +32,7 @@ function cardValue<T>(state: AsyncState<T>, read: (value: T) => string): string 
  * Inicio: the prototype's welcome screen (same design) with its four summary cards on real data. Software and assets
  * come from the iTop inventory (`GET /api/inventory/summary`), open tickets from `GET /api/tickets/summary` and the
  * success rate of the judge over the last 7 days (`GET /api/telemetry/summary`). A card whose source fails reads
- * «No disponible», never an invented number.
+ * «No disponible», never an invented number. Below them, the CVSS vs Hermes level chart (D-115) loads on its own.
  */
 @Component({
   selector: 'app-home-page',
@@ -39,6 +40,7 @@ function cardValue<T>(state: AsyncState<T>, read: (value: T) => string): string 
     RouterLink,
     AsyncStateComponent,
     SetupReminder,
+    CvssHermesChart,
     LucideActivity,
     LucideArrowRight,
     LucideBot,

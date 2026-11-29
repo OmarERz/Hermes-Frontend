@@ -5,11 +5,12 @@ import { ApiClient, ApiSchema } from '../../core/api/api-client';
 export type InventorySummary = ApiSchema<'InventorySummary'>;
 export type TicketSummary = ApiSchema<'TicketSummary'>;
 export type TelemetrySummary = ApiSchema<'TelemetrySummary'>;
+export type ComparisonSummary = ApiSchema<'ComparisonSummary'>;
 
 /** Window of the success card on the start screen: a week is steadier than a day. */
 export const HOME_WINDOW = '7d' satisfies TelemetrySummary['window'];
 
-/** The three summaries behind the start screen cards (role reader). */
+/** The summaries behind the start screen cards and its CVSS vs Hermes chart (role reader). */
 @Injectable({ providedIn: 'root' })
 export class HomeService {
   private readonly api = inject(ApiClient);
@@ -27,5 +28,10 @@ export class HomeService {
   /** Runs and AI agents over the start screen window. */
   telemetrySummary(): Observable<TelemetrySummary> {
     return this.api.get('/api/telemetry/summary', { query: { window: HOME_WINDOW } });
+  }
+
+  /** CVSS level against final level of the current findings, with the findings without CVSS (D-115). */
+  comparisonSummary(): Observable<ComparisonSummary> {
+    return this.api.get('/api/comparison/summary');
   }
 }

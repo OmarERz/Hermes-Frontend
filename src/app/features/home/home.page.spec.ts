@@ -24,6 +24,17 @@ class FakeService {
   telemetrySummary = vi.fn<HomeService['telemetrySummary']>(() =>
     of({ ...TELEMETRY_SUMMARY, window: '7d' }),
   );
+  comparisonSummary = vi.fn<HomeService['comparisonSummary']>(() =>
+    of({
+      reclassification_matrix: { high: { medium: 2 } },
+      unrated_by_level: { low: 3 },
+      funnel: {},
+      reclassified_percent: '100.0',
+      hidden_criticals: 0,
+      avoided_noise: 0,
+      rank_correlation: '0.00',
+    }),
+  );
 }
 
 async function render(service: FakeService, profile: Partial<CurrentUser> | null = null) {
@@ -152,6 +163,15 @@ describe('HomePage', SCREEN, () => {
     );
     const { element } = await render(service);
     expect(cards(element)[2]).toBe('0 Tickets abiertos');
+  });
+
+  it('shows the CVSS vs Hermes level chart under the summary cards (D-115)', async () => {
+    const service = new FakeService();
+    const { element } = await render(service);
+    const chart = element.querySelector('.home-summary app-cvss-hermes-chart');
+    expect(chart?.querySelector('h2')?.textContent).toBe('Nivel por CVSS frente a nivel de Hermes');
+    expect(chart?.querySelectorAll('.chart-hit')).toHaveLength(5);
+    expect(service.comparisonSummary).toHaveBeenCalledTimes(1);
   });
 
   it('links the four main modules', async () => {

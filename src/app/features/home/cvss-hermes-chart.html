@@ -1,0 +1,94 @@
+<section class="chart-panel" aria-labelledby="cvss-hermes-title">
+  <header class="chart-head">
+    <div class="chart-heading">
+      <h2 id="cvss-hermes-title">Nivel por CVSS frente a nivel de Hermes</h2>
+      <p class="chart-caption">
+        Hallazgos vigentes por nivel: «CVSS» es el nivel que daría solo el CVSS y «Hermes», el nivel
+        final. Los que no tienen CVSS publicado van en «Sin CVSS» y también cuentan en su nivel de
+        Hermes.
+      </p>
+    </div>
+    <ul class="chart-legend" aria-label="Series de la gráfica">
+      <li><span class="swatch swatch-cvss" aria-hidden="true"></span>CVSS</li>
+      <li><span class="swatch swatch-hermes" aria-hidden="true"></span>Hermes</li>
+    </ul>
+  </header>
+
+  @if (state(); as current) {
+    <app-async-state
+      [state]="current"
+      [lines]="5"
+      loadingText="Cargando la comparación de niveles…"
+      emptyText="Aún no hay hallazgos evaluados."
+      [error]="summary.error()"
+      (retry)="load()"
+    />
+  } @else {
+    <div
+      class="chart-plot"
+      role="list"
+      aria-label="Hallazgos vigentes por nivel"
+      [class.tip-hidden]="tipHidden()"
+    >
+      @for (group of groups(); track group.key) {
+        <div class="chart-group" role="listitem">
+          <div
+            class="chart-hit"
+            role="img"
+            tabindex="0"
+            [attr.aria-label]="describe(group)"
+            [attr.data-group]="group.key"
+            (pointerenter)="tipHidden.set(false)"
+            (focus)="tipHidden.set(false)"
+          >
+            <span class="chart-bars">
+              <span
+                class="bar bar-cvss"
+                [class.bar-some]="group.cvss > 0"
+                [style.--size]="size(group.cvss)"
+                ><span class="bar-value">{{ format(group.cvss) }}</span></span
+              >
+              @if (group.hermes !== null) {
+                <span
+                  class="bar bar-hermes"
+                  [class.bar-some]="group.hermes > 0"
+                  [style.--size]="size(group.hermes)"
+                  ><span class="bar-value">{{ format(group.hermes) }}</span></span
+                >
+              }
+            </span>
+            <span class="chart-label">{{ group.label }}</span>
+            <span class="chart-tip">
+              <strong>{{ group.label }}</strong>
+              <span class="tip-row"
+                ><span class="key key-cvss"></span>CVSS <b>{{ format(group.cvss) }}</b></span
+              >
+              @if (group.hermes !== null) {
+                <span class="tip-row"
+                  ><span class="key key-hermes"></span>Hermes
+                  <b>{{ format(group.hermes) }}</b></span
+                >
+              } @else {
+                <span class="tip-note"
+                  >Sin CVSS publicado; Hermes los cuenta en su nivel final.</span
+                >
+              }
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+    <p class="chart-foot">
+      <span class="chart-total">Cada lado suma {{ total() }} vigentes.</span>
+      @if (outside(); as note) {
+        <span class="chart-note">{{ note }}</span>
+      }
+      @if (withoutUnrated()) {
+        <span class="chart-note"
+          >El backend todavía no informa los hallazgos sin CVSS: las barras cuentan solo los que
+          tienen CVSS publicado.</span
+        >
+      }
+    </p>
+  }
+</section>
