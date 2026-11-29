@@ -40,5 +40,12 @@ export default defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    rules: {
+      // The day field (src/app/shared/date-input.ts) is a text field a label can name, like a native one.
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['app-date-input'] },
+      ],
+    },
   },
 ]);

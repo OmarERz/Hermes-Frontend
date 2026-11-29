@@ -12,7 +12,7 @@
 .ticket-filters {
   grid-template-columns: repeat(2, minmax(160px, 280px));
 }
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .ticket-id {
     display: block;
     color: var(--text-secondary, #62576c);

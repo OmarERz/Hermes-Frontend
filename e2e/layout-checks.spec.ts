@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { checkLayout, type LayoutFinding } from './support/layout-checks';
+import { checkLayout, indicatorLines, type LayoutFinding } from './support/layout-checks';
 import { expect, test } from './support/fixtures';
 
 /**
@@ -184,5 +184,53 @@ test.describe('layout checks', () => {
     expect(
       findings.filter((finding) => finding.kind === 'scale').map((finding) => finding.detail),
     ).toEqual(['padding-top 10px', 'padding-bottom 10px', 'row-gap 6px', 'column-gap 6px']);
+  });
+
+  test('lines of the indicator labels and values (VDE-7)', async ({ page }) => {
+    await render(
+      page,
+      `app-kpi-card { display: grid; width: 140px; margin-bottom: 16px; font: 14px/20px sans-serif; }
+       .kpi-value { font-size: 20px; line-height: 24px; }`,
+      `<main class="page-content">
+       <app-kpi-card><span class="kpi-label">Activos <app-ayuda-tooltip><button>?</button>
+       <span>Una ayuda larga que nunca cuenta como línea</span></app-ayuda-tooltip></span>
+       <span class="kpi-value">12</span></app-kpi-card>
+       <app-kpi-card><span class="kpi-label">Una etiqueta muy larga que ocupa tres líneas o más en la tarjeta</span>
+       <span class="kpi-value">Un valor de texto largo</span></app-kpi-card>
+       <app-kpi-card style="display:none"><span class="kpi-label">Oculta</span></app-kpi-card>
+       <app-kpi-card><span class="kpi-label">Cargando</span><span class="kpi-value"
+       ><span class="kpi-placeholder"></span><span class="kpi-sr-only">Cargando…</span></span></app-kpi-card>
+       </main>`,
+    );
+    const cards = await indicatorLines(page);
+    expect(cards.map((card) => card.label)).toEqual([
+      'Activos',
+      'Una etiqueta muy larga que ocupa tres líneas o más en la tarjeta',
+      'Cargando',
+    ]);
+    expect(cards[0]).toMatchObject({ labelLines: 1, value: '12', valueLines: 1, clamped: false });
+    expect(cards[1]).toMatchObject({ clamped: false, help: null });
+    expect(cards[1].labelLines).toBeGreaterThan(2);
+    expect(cards[1].valueLines).toBeGreaterThan(1);
+    expect(cards[2]).toMatchObject({ value: '', valueLines: 0 });
+  });
+
+  test('a label cut at two lines shows two and is read from its help button (VDE-7)', async ({
+    page,
+  }) => {
+    await render(
+      page,
+      `app-kpi-card { display: grid; width: 140px; font: 14px/20px sans-serif; }
+       .kpi-label { display: flex; }
+       .kpi-label-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical;
+         -webkit-line-clamp: 2; }`,
+      `<main class="page-content"><app-kpi-card><span class="kpi-label"><span class="kpi-label-text"
+       >Una etiqueta muy larga que la tarjeta corta en la segunda línea</span><app-ayuda-tooltip><button
+       aria-label="Ayuda: Una etiqueta muy larga que la tarjeta corta en la segunda línea">?</button>
+       </app-ayuda-tooltip></span><span class="kpi-value">3</span></app-kpi-card></main>`,
+    );
+    const [card] = await indicatorLines(page);
+    expect(card).toMatchObject({ labelLines: 2, clamped: true, valueLines: 1 });
+    expect(card.help).toContain(card.label);
   });
 });

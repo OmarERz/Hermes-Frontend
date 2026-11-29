@@ -39,6 +39,21 @@ export function formatDateTime(iso: string): string {
   return Number.isNaN(date.getTime()) ? '—' : DATE_FORMAT.format(date);
 }
 
+const DAY_FORMAT = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
+const TIME_FORMAT = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
+
+/** The day of an ISO 8601 UTC timestamp, in the person's time zone («28 nov 2026»). */
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '—' : DAY_FORMAT.format(date);
+}
+
+/** The time of an ISO 8601 UTC timestamp, in the person's time zone, same clock as formatDateTime. */
+export function formatTime(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '—' : TIME_FORMAT.format(date);
+}
+
 const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('es-MX', {
   day: 'numeric',
   month: 'short',

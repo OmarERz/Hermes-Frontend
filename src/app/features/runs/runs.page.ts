@@ -13,7 +13,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideArrowLeft,
   LucideArrowRight,
-  LucideCalendar,
   LucideChevronDown,
   LucideCircleAlert,
   LucideCircleCheck,
@@ -31,6 +30,7 @@ import { finalize, Subscription } from 'rxjs';
 import { BannerPagina } from '../../componentes/banner-pagina/banner-pagina';
 import { Chip } from '../../shared/chip';
 import { KpiCard } from '../../shared/kpi-card';
+import { DateInput } from '../../shared/date-input';
 import { ScrollFade } from '../../shared/scroll-fade.directive';
 import { ApiError, toApiError } from '../../core/api/api-error';
 import { IfRoleDirective } from '../../core/auth/if-role.directive';
@@ -80,6 +80,7 @@ type CountKey = 'runs_queued' | 'runs_running' | 'runs_succeeded' | 'runs_failed
   selector: 'app-runs-page',
   imports: [
     BannerPagina,
+    DateInput,
     AsyncStateComponent,
     IfRoleDirective,
     Chip,
@@ -87,7 +88,6 @@ type CountKey = 'runs_queued' | 'runs_running' | 'runs_succeeded' | 'runs_failed
     ScrollFade,
     LucideArrowLeft,
     LucideArrowRight,
-    LucideCalendar,
     LucideChevronDown,
     LucideFunnel,
     LucideLayers,

@@ -2,7 +2,6 @@ import { Component, computed, DestroyRef, inject, signal, WritableSignal } from 
 import {
   LucideArrowLeft,
   LucideArrowRight,
-  LucideCalendar,
   LucideFileSearch,
   LucideRefreshCw,
   LucideSearch,
@@ -11,6 +10,7 @@ import {
 import { BannerPagina } from '../../componentes/banner-pagina/banner-pagina';
 import { AsyncStateComponent, ViewState } from '../../shared/async-state.component';
 import { CursorPager } from '../../shared/cursor-pager';
+import { DateInput } from '../../shared/date-input';
 import { dayBound } from '../runs/day-bound';
 import { formatDateTime } from '../../shared/labels';
 import {
@@ -60,10 +60,10 @@ function toRow(entry: AuditEntry): AuditRow {
   selector: 'app-audit-page',
   imports: [
     BannerPagina,
+    DateInput,
     AsyncStateComponent,
     LucideArrowLeft,
     LucideArrowRight,
-    LucideCalendar,
     LucideFileSearch,
     LucideRefreshCw,
     LucideSearch,

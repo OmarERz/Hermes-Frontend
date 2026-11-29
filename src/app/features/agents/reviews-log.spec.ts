@@ -120,7 +120,7 @@ describe('ReviewsLog', SCREEN, () => {
     const { fixture, element } = await render(service);
     const [agent, status] = Array.from(element.querySelectorAll('select'));
     const [from, to] = Array.from(
-      element.querySelectorAll('input[type="date"]'),
+      element.querySelectorAll('app-date-input .date-input-text'),
     ) as HTMLInputElement[];
     const clear = element.querySelector('button.clear') as HTMLButtonElement;
     expect(clear.disabled).toBe(true);

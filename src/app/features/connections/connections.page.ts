@@ -35,6 +35,7 @@ import {
   STATE_LABELS,
 } from './connection-labels';
 import { ConnectionsService } from './connections.service';
+import { formatDate, formatTime } from '../../shared/labels';
 
 /** A connection with everything the table shows, already in Spanish. */
 export interface ConnectionRow {
@@ -169,13 +170,22 @@ export class ConnectionsPage {
     this.ready() ? this.rows().filter((row) => row.state !== 'ok').length : null,
   );
   /** The most recent check of any connection. */
-  readonly lastCheck = computed(() => {
-    if (!this.ready()) return null;
-    const moments = this.statuses()
+  private readonly lastCheckAt = computed(() =>
+    this.statuses()
       .map((status) => status.checked_at)
       .filter((at): at is string => !!at)
-      .sort();
-    return formatMoment(moments.at(-1), 'Sin comprobar');
+      .sort()
+      .at(-1),
+  );
+  /** Its time, in one line of the indicator (VDE-7), and its day as the indicator's note. */
+  readonly lastCheck = computed(() => {
+    if (!this.ready()) return null;
+    const at = this.lastCheckAt();
+    return at ? formatTime(at) : 'Sin comprobar';
+  });
+  readonly lastCheckDay = computed(() => {
+    const at = this.ready() ? this.lastCheckAt() : undefined;
+    return at ? formatDate(at) : null;
   });
 
   constructor() {

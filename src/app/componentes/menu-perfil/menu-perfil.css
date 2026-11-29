@@ -117,7 +117,7 @@
   border-color: rgba(255, 65, 201, 0.58);
   background: rgba(207, 24, 166, 0.18);
   color: #fff;
-  box-shadow: 0 0 13px rgba(237, 7, 155, 0.14);
+  box-shadow: var(--glow-accent);
 }
 .theme-toggle:hover svg,
 .logout-button:hover:not(:disabled) svg {
@@ -128,7 +128,7 @@
 .logout-button:active:not(:disabled) {
   transform: scale(0.96);
   background: rgba(207, 24, 166, 0.24);
-  box-shadow: 0 0 5px rgba(237, 7, 155, 0.12);
+  box-shadow: var(--glow-accent);
 }
 .theme-toggle:focus-visible,
 .logout-button:focus-visible {
@@ -151,7 +151,7 @@
 .auth-unavailable[role='alert'] {
   color: #ffc4dc;
 }
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .sidebar-profile-menu .profile-copy {
     display: grid;
   }

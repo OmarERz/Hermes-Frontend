@@ -73,9 +73,7 @@
   border: 1px solid rgba(211, 128, 240, 0.4);
   border-radius: var(--radius-xl);
   background: linear-gradient(145deg, rgba(49, 18, 66, 0.86), rgba(26, 8, 39, 0.91));
-  box-shadow:
-    0 24px 80px rgba(7, 1, 18, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: var(--shadow-3);
   backdrop-filter: blur(12px);
 }
 .form-brand {
@@ -153,7 +151,7 @@
 .field-group input:focus {
   border-color: #ed39c1;
   background: rgba(20, 7, 31, 0.82);
-  box-shadow: 0 0 0 3px rgba(237, 57, 193, 0.16);
+  box-shadow: var(--glow-accent);
 }
 .field-group input.invalido {
   border-color: #ff8da9;
@@ -221,7 +219,7 @@
   font-size: var(--text-lg);
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(154, 21, 166, 0.25);
+  box-shadow: var(--glow-accent);
   transition:
     filter 0.16s ease,
     box-shadow 0.16s ease,
@@ -235,7 +233,7 @@
 .login-button:hover:not(:disabled) {
   filter: brightness(1.12);
   transform: translateY(-1px);
-  box-shadow: 0 13px 30px rgba(198, 27, 167, 0.33);
+  box-shadow: var(--shadow-2), var(--glow-accent);
 }
 .login-button:focus-visible {
   outline: 3px solid #f7b7ee;
@@ -246,7 +244,7 @@
   cursor: progress;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .login-screen {
     padding: var(--space-6);
   }
@@ -278,7 +276,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .login-screen {
     padding: var(--space-5) var(--space-4) var(--space-6);
   }

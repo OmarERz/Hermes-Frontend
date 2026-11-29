@@ -138,7 +138,7 @@ interface ParameterGroup {
       display: block;
       margin-top: var(--space-4);
     }
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       .groups-grid {
         grid-template-columns: minmax(0, 1fr);
       }

@@ -18,9 +18,14 @@
         </header>
         <div class="filters">
           <label
-            >Desde<input type="date" [ngModel]="from()" (ngModelChange)="setFrom($event)"
+            >Desde<app-date-input
+              label="Desde"
+              [ngModel]="from()"
+              (ngModelChange)="setFrom($event)"
           /></label>
-          <label>Hasta<input type="date" [ngModel]="to()" (ngModelChange)="setTo($event)" /></label>
+          <label
+            >Hasta<app-date-input label="Hasta" [ngModel]="to()" (ngModelChange)="setTo($event)"
+          /></label>
           <label
             >Tipo de evento<select [ngModel]="type()" (ngModelChange)="setType($event)">
               <option value="">Todos</option>
