@@ -131,7 +131,8 @@
    * - --shadow-1: a resting card or panel (--shadow-card, by theme; declared below);
    * - --shadow-2: raised: a menu, dropdown, tooltip or floating bar, and the cards of the Sources carousel;
    * - --shadow-3: a dialog, and the login card;
-   * - --glow-accent: the active, selected or hovered item, and the primary action.
+   * - --glow-accent: the active, selected or hovered item, and the primary action;
+   * - --glow-violet: the hover of an ordinary (non-.btn) button, which keeps its violet glow (user decision D-114).
    * Three lines are drawn with box-shadow too, so they follow the radius and take no room; they are not elevations
    * (declared below, from themed colours): --shadow-ring (the ring of a slider thumb), --shadow-bar-start (the bar of
    * a changed field) and --shadow-edge-start (the edge of a sticky first column while its table scrolls).
@@ -140,6 +141,7 @@
     0 16px 42px rgba(3, 0, 14, 0.48), 0 0 18px rgba(165, 55, 255, 0.12); /* menu, dropdown, tooltip */
   --shadow-3: 0 24px 80px rgba(8, 2, 18, 0.42); /* dialog */
   --glow-accent: 0 0 18px rgba(255, 0, 157, 0.2); /* active item and primary action */
+  --glow-violet: 0 4px 12px rgba(165, 55, 255, 0.16); /* hover of an ordinary button (D-114) */
 
   /* Focus: one ring for every control. */
   --focus: #d9a8ff; /* 8.33:1 on the dark surface */

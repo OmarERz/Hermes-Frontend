@@ -723,7 +723,7 @@ h3 {
  * pagination and the segmented control). The .btn variants have their own hover and press (src/styles/buttons.css).
  */
 .app-shell .page-content button:not(:disabled, .btn):hover {
-  box-shadow: var(--glow-accent);
+  box-shadow: var(--glow-violet);
 }
 .app-shell .page-content button:disabled {
   cursor: not-allowed;
