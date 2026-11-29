@@ -237,7 +237,7 @@ export interface paths {
         };
         /**
          * Resumen de la comparación
-         * @description Matriz de reclasificación, embudo y métricas de ruido evitado y críticos ocultos.
+         * @description Matriz de reclasificación, niveles de Hermes de los hallazgos sin CVSS, embudo y métricas de ruido evitado y críticos ocultos.
          */
         get: operations["get_comparison_summary"];
         put?: never;
@@ -2000,7 +2000,7 @@ export interface components {
         ComparisonSummary: {
             /**
              * Avoided Noise
-             * @description Hallazgos de CVSS alto que Hermes bajó de prioridad.
+             * @description Hallazgos de CVSS alto que Hermes bajó de prioridad: en vivo, los hallazgos vigentes con CVSS de 9.0 o más y final menor a 50. La métrica `noise_avoided` de `GET /api/metrics` es la nocturna: las evaluaciones del día UTC de su `as_of` (normalmente el anterior), al cierre de esa noche.
              */
             avoided_noise: number;
             /**
@@ -2034,6 +2034,13 @@ export interface components {
              * @description Porcentaje de hallazgos que cambiaron de nivel, como texto.
              */
             reclassified_percent: string;
+            /**
+             * Unrated By Level
+             * @description Hallazgos vigentes sin CVSS publicado, por su nivel final de Hermes (`critical`, `high`, `medium`, `low`; D-115). No entran en `reclassification_matrix`: las columnas de la matriz más este conteo cubren todos los hallazgos vigentes, salvo los de CVSS 0.0, que no tienen nivel por CVSS (los cuenta `funnel.raw`). La API siempre lo manda con los cuatro niveles; un backend anterior a F18.10 no lo trae.
+             */
+            unrated_by_level?: {
+                [key: string]: number;
+            };
         };
         /**
          * ConfigDocument
@@ -3300,6 +3307,16 @@ export interface components {
         };
         /** Metric */
         Metric: {
+            /**
+             * As Of
+             * @description Día UTC (AAAA-MM-DD) del valor: el job nocturno guarda cada noche el día anterior, así que normalmente es ayer; es una fecha anterior si una noche no guardó la métrica. Nulo en el nivel de la escalera del juez, que es el actual.
+             */
+            as_of?: string | null;
+            /**
+             * Description
+             * @description Alcance y fecha de la métrica, en español, para rotularla. Hoy la traen las tres que la pantalla de comparación también muestra en vivo (`reclassified`, `hidden_criticals`, `noise_avoided`).
+             */
+            description?: string | null;
             /**
              * Key
              * @description Clave estable de la métrica.
@@ -4984,6 +5001,11 @@ export interface components {
              */
             cve: string;
             /**
+             * Cvss
+             * @description CVSS que usó la evaluación que da la puntuación de esta fila (la foto del dato al evaluar, elegido según D-104), como texto decimal. Nulo si esa evaluación se hizo sin CVSS publicado.
+             */
+            cvss?: string | null;
+            /**
              * Description
              * @description Descripción del CVE.
              */
@@ -5035,6 +5057,11 @@ export interface components {
              */
             product: string;
             /**
+             * Severity
+             * @description Severidad según la escala de `cvss` (crítica de 9.0 a 10, alta de 7.0 a 8.9, media de 4.0 a 6.9, baja de 0.1 a 3.9). `unrated`: la evaluación mostrada se hizo sin CVSS publicado y usó una severidad estimada (0.8 por precaución o el vector que infirió el Analista de CVE), como dice su justificación; un CI corregido conserva la de su última evaluación aunque el CVE tenga CVSS después. Nula solo con un CVSS de 0.0.
+             */
+            severity?: ("critical" | "high" | "medium" | "low" | "unrated") | null;
+            /**
              * Status
              * @description Estado. Valores: `new`: Apareció en el último escaneo; `persistent`: Sigue presente desde un escaneo anterior; `reopened`: Estaba corregido y volvió a aparecer; `fixed`: Ya no aparece; `no_data`: No hay datos suficientes para decidir.
              * @enum {string}
@@ -5069,6 +5096,11 @@ export interface components {
              * @description Identificador CVE.
              */
             cve: string;
+            /**
+             * Cvss
+             * @description CVSS que usó la evaluación que da la puntuación de esta fila (la foto del dato al evaluar, elegido según D-104), como texto decimal. Nulo si esa evaluación se hizo sin CVSS publicado.
+             */
+            cvss?: string | null;
             /**
              * Exposed
              * @description Si está expuesto a internet.
@@ -5115,6 +5147,11 @@ export interface components {
              * @description Producto de software afectado.
              */
             product: string;
+            /**
+             * Severity
+             * @description Severidad según la escala de `cvss` (crítica de 9.0 a 10, alta de 7.0 a 8.9, media de 4.0 a 6.9, baja de 0.1 a 3.9). `unrated`: la evaluación mostrada se hizo sin CVSS publicado y usó una severidad estimada (0.8 por precaución o el vector que infirió el Analista de CVE), como dice su justificación; un CI corregido conserva la de su última evaluación aunque el CVE tenga CVSS después. Nula solo con un CVSS de 0.0.
+             */
+            severity?: ("critical" | "high" | "medium" | "low" | "unrated") | null;
             /**
              * Status
              * @description Estado del hallazgo. Valores: `new`: Apareció en el último escaneo; `persistent`: Sigue presente desde un escaneo anterior; `reopened`: Estaba corregido y volvió a aparecer; `fixed`: Ya no aparece; `no_data`: No hay datos suficientes para decidir.

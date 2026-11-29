@@ -1,0 +1,210 @@
+/*
+ * D-115 (F19.12): the panel matches the summary box above it (border, radius, surface, --panel-pad). Columns on
+ * wider screens; on phones every bar lies down on its own line with its value at the tip (VDE-6). The plot draws the
+ * baseline, so no edge of a bar or group ends inside another box (D-108). Kept compact: the encapsulated sheet must
+ * stay under the 4 kB budget of a component style.
+ */
+:host {
+  display: block;
+  margin-top: var(--section-gap);
+  --plot-h: 176px;
+}
+.chart-panel {
+  padding: var(--panel-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.chart-head,
+.chart-foot,
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+p {
+  max-width: 72ch;
+  margin: var(--stack-xs) 0 0;
+}
+.chart-foot {
+  margin-top: var(--space-3);
+}
+.chart-legend {
+  justify-content: flex-start;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+li,
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+.cvss {
+  background: var(--accent-violet);
+}
+.hermes {
+  background: var(--accent);
+}
+.chart-plot {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  background: linear-gradient(var(--border), var(--border)) 0 var(--plot-h) / 100% 1px no-repeat;
+}
+.chart-hit {
+  position: relative;
+  border-radius: var(--radius-sm);
+}
+.chart-hit:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.chart-bars {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-0-5);
+  height: var(--plot-h);
+  padding-top: var(--space-6);
+}
+.bar {
+  position: relative;
+  width: 24px;
+  height: var(--size);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+.bar-some {
+  min-height: 2px;
+  min-width: 2px;
+}
+/* The value sits on the cap, centred while it fits; a longer one grows away from the other bar of the pair. */
+.bar-value {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  min-width: 100%;
+  padding-bottom: var(--space-1);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  white-space: nowrap;
+}
+.hermes > .bar-value {
+  right: auto;
+  left: 0;
+}
+.bar:only-child > .bar-value {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.chart-label {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+.chart-tip {
+  position: absolute;
+  z-index: var(--z-float);
+  bottom: calc(100% - var(--space-4));
+  left: 50%;
+  display: none;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 15rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  transform: translateX(-50%);
+}
+.chart-tip b,
+.chart-tip strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.chart-plot:not(.tip-hidden) .chart-hit:is(:hover, :focus) .chart-tip {
+  display: grid;
+}
+.chart-group:first-child .chart-tip {
+  left: 0;
+  transform: none;
+}
+.chart-group:last-child .chart-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+@media (max-width: 560px) {
+  .chart-plot {
+    grid-auto-flow: row;
+    gap: var(--space-3);
+    background: none;
+  }
+  .chart-hit {
+    display: grid;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .chart-label {
+    order: -1;
+    margin: 0;
+    text-align: left;
+  }
+  .chart-bars {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    padding: 0 var(--space-12) 0 0;
+    background: linear-gradient(var(--border), var(--border)) 0 0 / 1px 100% no-repeat;
+  }
+  .bar {
+    width: var(--size);
+    height: 12px;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  }
+  .chart-bars .bar-value {
+    top: 50%;
+    right: auto;
+    left: 100%;
+    min-width: 0;
+    padding: 0 0 0 var(--space-1);
+    transform: translateY(-50%);
+  }
+  .chart-group .chart-tip {
+    right: auto;
+    bottom: 100%;
+    left: 0;
+    transform: none;
+  }
+}

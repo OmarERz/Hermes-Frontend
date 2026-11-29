@@ -42,4 +42,12 @@ describe('HomeService', () => {
     request.flush({ window: '7d' });
     await expect(result).resolves.toEqual({ window: '7d' });
   });
+
+  it('reads the comparison summary behind the CVSS vs Hermes chart', async () => {
+    const result = firstValueFrom(service.comparisonSummary());
+    backend
+      .expectOne('http://127.0.0.1:8000/api/comparison/summary')
+      .flush({ unrated_by_level: { low: 1 } });
+    await expect(result).resolves.toEqual({ unrated_by_level: { low: 1 } });
+  });
 });
