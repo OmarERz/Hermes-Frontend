@@ -371,7 +371,7 @@
   color: var(--text-secondary);
   font-size: var(--text-md);
 }
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .feeds-page {
     gap: var(--space-4);
   }

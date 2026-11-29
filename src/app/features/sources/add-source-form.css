@@ -74,7 +74,7 @@ footer {
   margin-top: var(--space-4);
 }
 /* The actions are the shared .btn (src/styles/buttons.css); the submit keeps the gradient (.btn-gradient, D-097). */
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .form-grid {
     grid-template-columns: 1fr;
   }

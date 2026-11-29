@@ -78,8 +78,12 @@
    * min-width (or «width <» for its complement) above it. scripts/check-tokens.mjs rejects any other width, reading
    * the list from here. A component that answers to its own width uses a container query instead (the indicator
    * card, the four-indicator grid of src/styles/kpi.css, the priority columns of src/styles/tables.css).
+   * F19.11 moved every inherited width (19 distinct, 420 to 1600 px) to the breakpoint at or above it, so no rule
+   * stopped applying where it did and none changed at 375, 768, 1280 or 1920 px (1150 went down to 1100, the only way
+   * to keep 1280 as it was).
    */
   --bp-phone: 560px; /* bottom bar, one column, 16 px panels and dialogs */
+  --bp-small-tablet: 760px; /* a small tablet or a phone on its side: two-column forms and panels stack */
   --bp-tablet: 850px; /* compact sidebar, narrower page padding */
   --bp-laptop: 1100px; /* side columns stack, fewer columns in the grids */
   --bp-wide: 1440px; /* side detail panels next to their list */
