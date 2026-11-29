@@ -23,7 +23,60 @@ test.describe('home as reader', () => {
     ]);
     for (const value of await cards.locator('strong').all()) await expect(value).toHaveText(VALUE);
     await expect(summary.getByRole('alert')).toHaveCount(0);
-    await expect(summary.getByRole('status')).toContainText('última sincronización con iTop');
+    // The chart below the cards has its own loading status: the data line is the one that names iTop.
+    await expect(summary.getByRole('status').filter({ hasText: 'Datos reales' })).toContainText(
+      'última sincronización con iTop',
+    );
+  });
+
+  // D-115 (F19.12): the CVSS side (four levels and «Sin CVSS») and the Hermes side count the same current findings.
+  // Against a backend without F18.10 (no `unrated_by_level`) the chart has no «Sin CVSS» group and says so.
+  test('shows the CVSS vs Hermes level chart with both sides adding up', async ({ page }) => {
+    await page.goto('/inicio');
+    const chart = page.getByRole('region', { name: 'Nivel por CVSS frente a nivel de Hermes' });
+    await expect(
+      chart.getByRole('list', { name: 'Series de la gráfica' }).getByRole('listitem'),
+    ).toHaveText(['CVSS', 'Hermes']);
+    const plot = chart.getByRole('list', { name: 'Hallazgos vigentes por nivel' });
+    const empty = chart.getByText('Aún no hay hallazgos evaluados.');
+    await expect(plot.or(empty)).toBeVisible();
+    await expect(chart.getByRole('alert')).toHaveCount(0);
+    if (await empty.isVisible()) return;
+
+    const groups = plot.getByRole('img');
+    const partial = await chart.getByText(/todavía no informa los hallazgos sin CVSS/).isVisible();
+    const names = await groups.evaluateAll((items) =>
+      items.map((item) => item.getAttribute('aria-label') ?? ''),
+    );
+    expect(names.map((name) => name.split(':')[0])).toEqual([
+      'Baja',
+      'Media',
+      'Alta',
+      'Crítica',
+      ...(partial ? [] : ['Sin CVSS']),
+    ]);
+    const count = (text: string) => Number(text.replace(/,/g, ''));
+    let cvss = 0;
+    let hermes = 0;
+    for (const name of names) {
+      const pair = /CVSS, ([\d,]+) hallazgos?; Hermes, ([\d,]+) hallazgos?/.exec(name);
+      const unrated = /^Sin CVSS: ([\d,]+) hallazgos?/.exec(name);
+      expect(pair ?? unrated, name).not.toBeNull();
+      cvss += count((pair ?? unrated)?.[1] ?? '0');
+      hermes += count(pair?.[2] ?? '0');
+    }
+    expect(cvss, 'the CVSS side and the Hermes side add up to the same total').toBe(hermes);
+    await expect(chart.locator('.chart-total')).toContainText(
+      `${new Intl.NumberFormat('es-MX').format(hermes)} hallazgo`,
+    );
+
+    // Keyboard: a group takes the focus and shows its tooltip; Escape hides it without moving the focus.
+    const first = groups.first();
+    await first.focus();
+    await expect(first.locator('.chart-tip')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(first.locator('.chart-tip')).toBeHidden();
+    await expect(first).toBeFocused();
   });
 
   // INI-1 (F19.6): at 1280 px the cards were ≈ 240 px wide and long words ran under the arrow button.
