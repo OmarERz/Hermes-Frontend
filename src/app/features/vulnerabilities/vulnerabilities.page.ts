@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideArrowLeft,
   LucideArrowRight,
-  LucideCalendar,
   LucideChevronDown,
   LucideFlame,
   LucideFunnel,
@@ -23,6 +22,7 @@ import { BannerPagina } from '../../componentes/banner-pagina/banner-pagina';
 import { AsyncState } from '../../shared/async-state';
 import { AsyncStateComponent, ViewState } from '../../shared/async-state.component';
 import { CursorPager } from '../../shared/cursor-pager';
+import { DateInput } from '../../shared/date-input';
 import { Chip } from '../../shared/chip';
 import { KpiCard, kpiState } from '../../shared/kpi-card';
 import { ScrollFade } from '../../shared/scroll-fade.directive';
@@ -109,6 +109,7 @@ function groupRow(group: VulnerabilityGroup, key: string): GroupTableRow {
   selector: 'app-vulnerabilities-page',
   imports: [
     FormsModule,
+    DateInput,
     RouterLink,
     BannerPagina,
     AsyncStateComponent,
@@ -117,7 +118,6 @@ function groupRow(group: VulnerabilityGroup, key: string): GroupTableRow {
     ScrollFade,
     LucideArrowLeft,
     LucideArrowRight,
-    LucideCalendar,
     LucideChevronDown,
     LucideFlame,
     LucideFunnel,

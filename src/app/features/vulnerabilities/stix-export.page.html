@@ -89,18 +89,22 @@
           <div class="date-range">
             <label class="field"
               >Desde
-              <input
-                type="date"
+              <app-date-input
+                control
                 name="from"
+                label="Desde"
+                [max]="dateTo()"
                 [ngModel]="dateFrom()"
                 (ngModelChange)="dateFrom.set($event)"
               />
             </label>
             <label class="field"
               >Hasta
-              <input
-                type="date"
+              <app-date-input
+                control
                 name="to"
+                label="Hasta"
+                [min]="dateFrom()"
                 [ngModel]="dateTo()"
                 (ngModelChange)="dateTo.set($event)"
               />

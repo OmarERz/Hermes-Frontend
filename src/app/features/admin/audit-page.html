@@ -44,28 +44,22 @@
     >
     <label class="field"
       ><span class="field-label">Registrados desde</span
-      ><span class="control"
-        ><svg lucideCalendar aria-hidden="true"></svg>
-        <input
-          #fromInput
-          type="date"
-          [value]="dateFrom()"
-          [attr.max]="dateTo() || null"
-          (change)="setDateFrom(fromInput.value)"
-          aria-label="Registrados desde" /></span
-    ></label>
+      ><app-date-input
+        control
+        label="Registrados desde"
+        [day]="dateFrom()"
+        [max]="dateTo()"
+        (dayChange)="setDateFrom($event)"
+    /></label>
     <label class="field"
       ><span class="field-label">Registrados hasta</span
-      ><span class="control"
-        ><svg lucideCalendar aria-hidden="true"></svg>
-        <input
-          #toInput
-          type="date"
-          [value]="dateTo()"
-          [attr.min]="dateFrom() || null"
-          (change)="setDateTo(toInput.value)"
-          aria-label="Registrados hasta" /></span
-    ></label>
+      ><app-date-input
+        control
+        label="Registrados hasta"
+        [day]="dateTo()"
+        [min]="dateFrom()"
+        (dayChange)="setDateTo($event)"
+    /></label>
     <div class="filter-actions">
       @if (hasFilters()) {
         <button type="button" class="btn btn-secondary" (click)="clearFilters()">

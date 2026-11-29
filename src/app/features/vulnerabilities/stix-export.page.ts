@@ -6,6 +6,7 @@ import { LucideDownload } from '@lucide/angular';
 import { BannerPagina } from '../../componentes/banner-pagina/banner-pagina';
 import { ApiError, toApiError } from '../../core/api/api-error';
 import { AsyncState } from '../../shared/async-state';
+import { DateInput } from '../../shared/date-input';
 import { formatDateTime } from '../../shared/labels';
 import { LoadMoreList } from './load-more-list';
 import { Run, StixBundle, StixExportRequest, StixService } from './stix.service';
@@ -33,7 +34,7 @@ const PICKER_PAGE = 200;
  */
 @Component({
   selector: 'app-stix-export-page',
-  imports: [FormsModule, BannerPagina, LucideDownload],
+  imports: [FormsModule, DateInput, BannerPagina, LucideDownload],
   templateUrl: './stix-export.page.html',
   styleUrl: './stix-export.page.css',
 })

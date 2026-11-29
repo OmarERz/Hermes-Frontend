@@ -76,7 +76,7 @@
   border: 1px solid rgba(217, 168, 255, 0.6);
   border-radius: var(--radius-xl);
   background: linear-gradient(145deg, rgba(72, 29, 94, 0.96), rgba(29, 9, 49, 0.97));
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2);
   transform: translate(-50%, -50%);
   transition:
     left 0.28s ease,
@@ -95,9 +95,7 @@
 }
 .side-card:hover {
   border-color: #ed45df;
-  box-shadow:
-    0 0 18px rgba(255, 0, 190, 0.28),
-    0 10px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2), var(--glow-accent);
   opacity: 0.94;
   transform: translate(-50%, -50%) scale(1.025);
 }
@@ -110,9 +108,7 @@
   height: 294px;
   border: 2px solid #ed45df;
   background: linear-gradient(145deg, rgba(67, 14, 93, 0.98), rgba(29, 6, 49, 0.99));
-  box-shadow:
-    0 0 22px rgba(255, 0, 217, 0.4),
-    0 12px 32px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-2), var(--glow-accent);
   opacity: 1;
 }
 .feed-card-select {
@@ -290,7 +286,7 @@
   background: var(--surface);
   text-align: center;
   transform: translate(-50%, -50%);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
 }
 .empty-carousel svg {
   width: 30px;
@@ -310,7 +306,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--surface) 85%, transparent);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
 }
 .feed-details > header {
   display: flex;
@@ -402,7 +398,7 @@
     border-bottom: 0;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .carousel-section {
     min-height: 290px;
   }
@@ -477,9 +473,6 @@
   border-color: #c9afd8;
   background: linear-gradient(145deg, #fff, #f5eafb);
   color: #28153a;
-  box-shadow:
-    0 12px 28px rgba(55, 17, 75, 0.17),
-    0 2px 8px rgba(55, 17, 75, 0.1);
   opacity: 0.9;
 }
 .app-shell[data-theme='light'] .feeds-page .carousel-card[data-offset='-2'],
@@ -497,9 +490,6 @@
 .app-shell[data-theme='light'] .feeds-page .carousel-card.center-card {
   border-color: #e72ac4;
   background: linear-gradient(145deg, #fff, #f3e5fb);
-  box-shadow:
-    0 0 24px rgba(237, 7, 155, 0.24),
-    0 14px 32px rgba(55, 17, 75, 0.2);
   opacity: 1;
 }
 .app-shell[data-theme='light'] .feeds-page .category-chip {
@@ -518,24 +508,17 @@
 }
 .app-shell[data-theme='light'] .feeds-page .side-card:hover {
   border-color: #ed079b;
-  box-shadow:
-    0 0 20px rgba(237, 7, 155, 0.27),
-    0 12px 28px rgba(55, 17, 75, 0.2);
 }
 .carousel-card.side-card:hover {
   border-color: #ed45df;
-  box-shadow:
-    0 0 18px rgba(255, 0, 190, 0.28),
-    0 10px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2), var(--glow-accent);
   opacity: 0.94;
   transform: translate(-50%, -50%) scale(1.025);
 }
 
 .carousel-card.side-card:focus-within {
   border-color: #ed45df;
-  box-shadow:
-    0 0 16px rgba(255, 0, 190, 0.26),
-    0 10px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2), var(--glow-accent);
   opacity: 0.94;
 }
 /* Las superficies translúcidas dejan reconocer el globo detrás sin cubrir los textos. */

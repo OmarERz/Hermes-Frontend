@@ -171,7 +171,7 @@ describe('SoftwarePage', () => {
     );
     expect(cards).toEqual([
       'Software en inventario 3',
-      'Con vulnerabilidades críticas 1',
+      'Con vulnerabilidades De nivel crítico1',
       'Con CPE 3100.0 %',
       'Con versión conocida 3100.0 %',
     ]);

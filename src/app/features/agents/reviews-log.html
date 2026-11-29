@@ -28,8 +28,12 @@
           }
         </select></label
       >
-      <label>Desde<input type="date" [ngModel]="from()" (ngModelChange)="setFrom($event)" /></label>
-      <label>Hasta<input type="date" [ngModel]="to()" (ngModelChange)="setTo($event)" /></label>
+      <label
+        >Desde<app-date-input label="Desde" [ngModel]="from()" (ngModelChange)="setFrom($event)"
+      /></label>
+      <label
+        >Hasta<app-date-input label="Hasta" [ngModel]="to()" (ngModelChange)="setTo($event)"
+      /></label>
       <div class="filter-actions">
         <button type="button" class="clear" [disabled]="!filtered()" (click)="clear()">
           <svg lucideListFilter aria-hidden="true"></svg> Limpiar filtros

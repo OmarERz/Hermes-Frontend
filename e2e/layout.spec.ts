@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 import { canOpen, SCREENS } from './design/catalogue';
-import { checkLayout, scaleException } from './support/layout-checks';
+import {
+  checkLayout,
+  INDICATOR_LABEL_LINES,
+  INDICATOR_VALUE_LINES,
+  indicatorLines,
+  scaleException,
+} from './support/layout-checks';
 import { asRole, expect, test } from './support/fixtures';
 
 /**
@@ -15,7 +21,9 @@ import { asRole, expect, test } from './support/fixtures';
  *   card, sub-card, indicator, table cell, field, form group, notice, banner) has the padding of its type's token in
  *   src/styles/tokens.css at that width, and no padding or gap is off the spacing scale outside the documented
  *   exceptions (SCALE_EXCEPTIONS). Together with scripts/check-tokens.mjs (npm run lint), which rejects a raw length
- *   in the sheets, a new loose padding or a piece type with a second padding fails the gate.
+ *   in the sheets, a new loose padding or a piece type with a second padding fails the gate;
+ * - at 375 and 1280 px, the indicator cards (VDE-7, F19.11): every label shows two lines at most and every value one,
+ *   so a long label never wraps into a tall block, and a label cut at two lines is read whole from its help button.
  */
 const WIDTHS = [375, 768, 1280] as const;
 const GUARDED: readonly number[] = [375, 1280];
@@ -153,6 +161,25 @@ test.describe('layout as admin', () => {
                 `${piece.type} · ${piece.element} · ${piece.padding} (token: ${expected[piece.type]})`,
             ),
           `${screen.id} at ${width} px: pieces off their type's padding`,
+        ).toEqual([]);
+        const indicators = await indicatorLines(page);
+        expect(
+          indicators
+            .filter((card) => card.labelLines > INDICATOR_LABEL_LINES)
+            .map((card) => `«${card.label}» · ${card.labelLines} lines`),
+          `${screen.id} at ${width} px: indicator labels over ${INDICATOR_LABEL_LINES} lines`,
+        ).toEqual([]);
+        expect(
+          indicators
+            .filter((card) => card.clamped && !card.help?.includes(card.label))
+            .map((card) => `«${card.label}» · help: ${card.help ?? 'none'}`),
+          `${screen.id} at ${width} px: cut indicator labels without their full text in the help button`,
+        ).toEqual([]);
+        expect(
+          indicators
+            .filter((card) => card.valueLines > INDICATOR_VALUE_LINES)
+            .map((card) => `«${card.label}»: «${card.value}» · ${card.valueLines} lines`),
+          `${screen.id} at ${width} px: indicator values over ${INDICATOR_VALUE_LINES} line`,
         ).toEqual([]);
         await expectNavigationInPlace(page, screen.id, width);
       }

@@ -83,7 +83,7 @@
 }
 .app-shell .page-content .btn-gradient:not(:disabled):hover {
   background: var(--accent-gradient);
-  box-shadow: 0 0 18px rgba(255, 0, 157, 0.32);
+  box-shadow: var(--glow-accent);
 }
 .app-shell .page-content .btn-secondary {
   border-color: var(--border);

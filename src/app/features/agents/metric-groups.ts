@@ -141,6 +141,8 @@ export interface MetricCard {
   key: string;
   label: string;
   value: string;
+  /** 'text' when the value has words («0 · Normal»): the card's smaller size, so it fits its line (VDE-7). */
+  kind: 'number' | 'text';
   help: string | null;
 }
 
@@ -162,6 +164,7 @@ export function groupMetrics(metrics: readonly Metric[]): MetricGroup[] {
     key: metric.key,
     label: metric.label,
     value: metricValue(metric),
+    kind: /\p{L}/u.test(metric.value) ? 'text' : 'number',
     help: METRIC_HELP[metric.key] ?? null,
   });
   const byKey = new Map(metrics.map((metric) => [metric.key, metric]));
