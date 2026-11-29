@@ -47,6 +47,7 @@ describe('parseDayInput and formatDayInput', () => {
       (dayChange)="changes.push($event); day.set($event)"
     />
     <label>Hasta <app-date-input [(ngModel)]="model" [disabled]="locked()" /></label>
+    <app-date-input control label="Vista desde" />
   `,
 })
 class Host {
@@ -62,7 +63,7 @@ async function render() {
   const fixture = TestBed.createComponent(Host);
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
-  const [first, second] = Array.from(element.querySelectorAll('app-date-input'));
+  const [first, second, boxed] = Array.from(element.querySelectorAll('app-date-input'));
   const field = (host: Element) => host.querySelector('.date-input-text') as HTMLInputElement;
   const picker = (host: Element) =>
     host.querySelector('.date-input-anchor input') as HTMLInputElement;
@@ -72,7 +73,18 @@ async function render() {
     input.dispatchEvent(new InputEvent('input', { inputType }));
     await fixture.whenStable();
   };
-  return { fixture, host: fixture.componentInstance, first, second, field, picker, type };
+  const message = (host: Element) => host.querySelector('.date-input-error');
+  return {
+    fixture,
+    host: fixture.componentInstance,
+    first,
+    second,
+    boxed,
+    field,
+    picker,
+    type,
+    message,
+  };
 }
 
 describe('DateInput', () => {
@@ -90,6 +102,15 @@ describe('DateInput', () => {
       'Elegir en el calendario: Desde',
     );
     expect(first.querySelector('svg[lucideCalendar]')).toBeNull();
+    expect(first.querySelector('.date-input-box')?.classList).not.toContain('control');
+  });
+
+  it('draws the shared .control box with its leading icon when asked', async () => {
+    const { boxed } = await render();
+    const box = boxed.querySelector('.date-input-box')!;
+    expect(box.classList).toContain('control');
+    expect(box.querySelector(':scope > svg[lucideCalendar]')).not.toBeNull();
+    expect(box.querySelector(':scope > .date-input-text')).not.toBeNull();
   });
 
   it('puts the slashes in as the digits are typed and gives the day once it is whole', async () => {
@@ -109,8 +130,26 @@ describe('DateInput', () => {
     expect(host.changes).toEqual(['2026-11-28', '']);
   });
 
+  it('takes the slashes typed by the person without doubling them', async () => {
+    const { host, first, field, type } = await render();
+    const input = field(first);
+    for (const [typed, shown] of [
+      ['2', '2'],
+      ['28', '28/'],
+      ['28//', '28/'],
+      ['28/1', '28/1'],
+      ['28/11', '28/11/'],
+      ['28/11/-', '28/11/'],
+      ['28/11/2026', '28/11/2026'],
+    ]) {
+      await type(input, typed);
+      expect(input.value).toBe(shown);
+    }
+    expect(host.changes).toEqual(['2026-11-28']);
+  });
+
   it('rewrites a valid day on leaving and marks a wrong or out-of-range one', async () => {
-    const { host, first, field, type, fixture } = await render();
+    const { host, first, field, type, fixture, message } = await render();
     const input = field(first);
     await type(input, '1/2/2026', 'insertFromPaste');
     expect(host.changes).toEqual(['2026-02-01']);
@@ -120,19 +159,33 @@ describe('DateInput', () => {
 
     await type(input, '31/02/2026');
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    // A visible message, read with the field, says the filter is off (the day given is empty).
+    const error = message(first)!;
+    expect(error.textContent?.trim()).toBe(
+      'No es una fecha válida (dd/mm/aaaa): este filtro no se aplica.',
+    );
+    expect(error.getAttribute('role')).toBe('alert');
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
+    expect(host.changes.at(-1)).toBe('');
+
     await type(input, '3/1', 'deleteContentBackward');
     expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(message(first)).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBeNull();
     input.dispatchEvent(new Event('blur'));
     await fixture.whenStable();
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(message(first)).not.toBeNull();
 
     host.min.set('2026-03-01');
     await type(input, '01/02/2026');
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(message(first)?.textContent?.trim()).toBe('Debe ser el 01/03/2026 o después.');
     host.min.set('');
     host.max.set('2026-01-31');
     await fixture.whenStable();
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(message(first)?.textContent?.trim()).toBe('Debe ser el 31/01/2026 o antes.');
   });
 
   it('shows a day set from outside and the one the calendar picks', async () => {

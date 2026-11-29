@@ -5,7 +5,7 @@
  *   .field        a visible label above its control (never the placeholder as the label); `.field-label` is the text
  *   .control      the bordered box of a select or an input, with an optional leading icon; a select draws a single
  *                 chevron (`.control-chevron`, the native arrow is off) and takes the width of its cell, so its value
- *                 is not cut; a day field is `<app-date-input class="control" icon>` (dd/mm/aaaa in any browser)
+ *                 is not cut; a day field is `<app-date-input control>` (dd/mm/aaaa in any browser)
  *   checkboxes and radios: drawn with the tokens in both themes (the native ones were blue in light and almost
  *                 invisible in dark); switches (role="switch") keep their own look
  *
@@ -123,8 +123,8 @@
   opacity: 1;
 }
 /*
- * A day field (app-date-input, F19.11) is the .control itself: its text field takes the rules above and leaves room on
- * the right for the calendar button, as on the left for the icon.
+ * A day field (`<app-date-input control>`, F19.11) draws its box as a .control: its text field takes the rules above
+ * and leaves room on the right for the calendar button, as on the left for the icon.
  */
 .app-shell .page-content .control > .date-input-text {
   padding-right: calc(var(--control-pad-x) + var(--icon-sm) + var(--space-3));

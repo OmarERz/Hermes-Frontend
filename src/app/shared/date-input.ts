@@ -55,13 +55,16 @@ export function parseDayInput(text: string): string {
  * browser's language, not from the page (mm/dd/yyyy in an English Chrome, even with lang="es-MX"), so this is a text
  * field the app formats itself, with the browser's calendar one button away. Its value is the same `YYYY-MM-DD` day
  * the native field gave ('' while it is empty or does not hold a real day), through `ngModel` or `[day]`/`(dayChange)`.
- * - Typing: the slashes go in as the digits are typed; on leaving, a valid day is rewritten as dd/mm/aaaa. A complete
- *   text that is not a day, or a day outside `min`–`max`, is marked aria-invalid.
+ * - Typing: the slashes go in as the digits are typed (a slash typed right after one of them is not doubled); on
+ *   leaving, a valid day is rewritten as dd/mm/aaaa.
+ * - A complete text that is not a day, or a day outside `min`–`max`, is marked aria-invalid and explained in a visible
+ *   message under the field, which says when the filter is not applied (the value is then '').
  * - The calendar button opens the native picker (showPicker) of a hidden date field under the text field; where the
  *   browser has no picker, it focuses the text field.
- * - Inside a `.control` box (`class="control"` on the element, with `icon` for the leading calendar), the shared form
- *   rules of src/styles/forms.css draw it; elsewhere, the text field takes the page's own input rules.
+ * - With `control`, the box is the shared `.control` of src/styles/forms.css, with its leading calendar icon;
+ *   without it, the text field takes the page's own input rules.
  */
+let nextId = 0;
 @Component({
   selector: 'app-date-input',
   imports: [LucideCalendar, LucideCalendarDays],
@@ -70,48 +73,59 @@ export function parseDayInput(text: string): string {
   ],
   host: { class: 'date-input' },
   template: `
-    @if (icon()) {
-      <svg lucideCalendar aria-hidden="true"></svg>
-    }
-    <input
-      #field
-      type="text"
-      class="date-input-text"
-      lang="es-MX"
-      inputmode="numeric"
-      autocomplete="off"
-      maxlength="10"
-      placeholder="dd/mm/aaaa"
-      [attr.aria-label]="label() || null"
-      [attr.aria-invalid]="invalid() || null"
-      [value]="text()"
-      [disabled]="disabled()"
-      (input)="typed($event)"
-      (blur)="leave()"
-    />
-    <span class="date-input-anchor" aria-hidden="true"
-      ><input
-        #picker
-        type="date"
-        tabindex="-1"
-        [value]="day()"
-        [attr.min]="min() || null"
-        [attr.max]="max() || null"
+    <span class="date-input-box" [class.control]="control()">
+      @if (control()) {
+        <svg lucideCalendar aria-hidden="true"></svg>
+      }
+      <input
+        #field
+        type="text"
+        class="date-input-text"
+        lang="es-MX"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="10"
+        placeholder="dd/mm/aaaa"
+        [attr.aria-label]="label() || null"
+        [attr.aria-invalid]="invalid() || null"
+        [attr.aria-describedby]="problem() ? errorId : null"
+        [value]="text()"
         [disabled]="disabled()"
-        (change)="picked(picker.value)"
-    /></span>
-    <button
-      type="button"
-      class="date-input-picker"
-      [attr.aria-label]="pickerLabel()"
-      [disabled]="disabled()"
-      (click)="openPicker()"
-    >
-      <svg lucideCalendarDays aria-hidden="true"></svg>
-    </button>
+        (input)="typed($event)"
+        (blur)="leave()"
+      />
+      <span class="date-input-anchor" aria-hidden="true"
+        ><input
+          #picker
+          type="date"
+          tabindex="-1"
+          [value]="day()"
+          [attr.min]="min() || null"
+          [attr.max]="max() || null"
+          [disabled]="disabled()"
+          (change)="picked(picker.value)"
+      /></span>
+      <button
+        type="button"
+        class="date-input-picker"
+        [attr.aria-label]="pickerLabel()"
+        [disabled]="disabled()"
+        (click)="openPicker()"
+      >
+        <svg lucideCalendarDays aria-hidden="true"></svg>
+      </button>
+    </span>
+    @if (problem(); as message) {
+      <span class="date-input-error" role="alert" [id]="errorId">{{ message }}</span>
+    }
   `,
   styles: `
     :host {
+      display: grid;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+    .date-input-box {
       position: relative;
       display: flex;
       align-items: center;
@@ -124,6 +138,15 @@ export function parseDayInput(text: string): string {
       min-width: 0;
       padding-right: calc(var(--control-pad-x) + var(--icon-sm) + var(--space-3));
       font-variant-numeric: tabular-nums;
+    }
+    :host .date-input-text[aria-invalid='true'] {
+      border-color: var(--danger-text);
+    }
+    .date-input-error {
+      color: var(--danger-text);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
     }
     /* Under the text field, where the picker opens; never seen, never reached with Tab. */
     .date-input-anchor {
@@ -174,8 +197,9 @@ export class DateInput implements ControlValueAccessor {
   readonly max = input<string | null | undefined>('');
   /** Accessible name of the field when no visible label names it; it also names the calendar button. */
   readonly label = input('');
-  /** The leading calendar icon of a `.control` box. */
-  readonly icon = input(false, { transform: booleanAttribute });
+  /** Drawn as the shared `.control` box, with its leading calendar icon. */
+  readonly control = input(false, { transform: booleanAttribute });
+  readonly errorId = `date-input-error-${++nextId}`;
 
   /** What the field shows. */
   readonly text = signal('');
@@ -183,15 +207,23 @@ export class DateInput implements ControlValueAccessor {
   /** The person left the field (a complete but wrong text is then marked at once). */
   private readonly left = signal(false);
 
-  readonly invalid = computed(() => {
+  /** What is wrong with the text, in a visible message, or null while it is fine (or still being typed). */
+  readonly problem = computed(() => {
     const text = this.text().trim();
-    if (!text) return false;
+    if (!text) return null;
     const day = parseDayInput(text);
-    if (!day) return text.length >= 10 || this.left();
+    if (!day) {
+      return text.length >= 10 || this.left()
+        ? 'No es una fecha válida (dd/mm/aaaa): este filtro no se aplica.'
+        : null;
+    }
     const min = this.min();
     const max = this.max();
-    return (!!min && day < min) || (!!max && day > max);
+    if (min && day < min) return `Debe ser el ${formatDayInput(min)} o después.`;
+    if (max && day > max) return `Debe ser el ${formatDayInput(max)} o antes.`;
+    return null;
   });
+  readonly invalid = computed(() => this.problem() !== null);
   readonly pickerLabel = computed(() =>
     this.label() ? `Elegir en el calendario: ${this.label()}` : 'Elegir en el calendario',
   );
@@ -215,8 +247,10 @@ export class DateInput implements ControlValueAccessor {
     const field = event.target as HTMLInputElement;
     let text = field.value;
     const adding = (event as InputEvent).inputType?.startsWith('insert') ?? false;
-    if (adding && field.selectionStart === text.length && /^\d{2}(\/\d{2})?$/.test(text)) {
-      text += '/';
+    if (adding && field.selectionStart === text.length) {
+      // A separator typed right after the slash the field put in is not doubled; two digits get their slash.
+      if (/\/[/.-]$/.test(text)) text = text.slice(0, -1);
+      else if (/^\d{2}(\/\d{2})?$/.test(text)) text += '/';
       field.value = text;
     }
     this.left.set(false);

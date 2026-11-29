@@ -31,11 +31,22 @@ for (const locale of ['es-MX', 'en-US']) {
       await filtered;
       await expect(from).not.toHaveAttribute('aria-invalid', 'true');
 
-      // A day that does not exist is marked, and leaving the field keeps it marked.
+      // Typed with its slashes, as it reads, the day is the same: the slashes are not doubled.
+      await from.fill('');
+      await from.pressSequentially('28/11/2026');
+      await expect(from).toHaveValue('28/11/2026');
+
+      // A day that does not exist is marked and explained under the field: that filter is not applied.
       const to = page.getByRole('textbox', { name: 'Registrados hasta' });
       await to.pressSequentially('31022026');
       await expect(to).toHaveValue('31/02/2026');
       await expect(to).toHaveAttribute('aria-invalid', 'true');
+      await expect(to).toHaveAccessibleDescription(
+        'No es una fecha válida (dd/mm/aaaa): este filtro no se aplica.',
+      );
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'este filtro no se aplica' }),
+      ).toBeVisible();
 
       // The calendar button opens the browser's picker on the hidden date field; the day it gives comes back as
       // dd/mm/aaaa (the picker itself is drawn by the browser, so its change is sent directly).
@@ -49,6 +60,9 @@ for (const locale of ['es-MX', 'en-US']) {
         .fill('2026-11-30', { force: true });
       await expect(to).toHaveValue('30/11/2026');
       await expect(to).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'este filtro no se aplica' }),
+      ).toHaveCount(0);
     });
 
     test('the runs filter and the printed dates are in Spanish', async ({ page }) => {
