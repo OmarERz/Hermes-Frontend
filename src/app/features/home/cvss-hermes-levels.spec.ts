@@ -71,6 +71,7 @@ describe('compareLevels', () => {
       unrated: 0,
       total: 0,
       outside: 0,
+      raw: 0,
     });
   });
 

@@ -9,8 +9,8 @@
       </p>
     </div>
     <ul class="chart-legend" aria-label="Series de la gráfica">
-      <li><span class="swatch swatch-cvss" aria-hidden="true"></span>CVSS</li>
-      <li><span class="swatch swatch-hermes" aria-hidden="true"></span>Hermes</li>
+      <li><span class="swatch cvss" aria-hidden="true"></span>CVSS</li>
+      <li><span class="swatch hermes" aria-hidden="true"></span>Hermes</li>
     </ul>
   </header>
 
@@ -43,14 +43,14 @@
           >
             <span class="chart-bars">
               <span
-                class="bar bar-cvss"
+                class="bar cvss"
                 [class.bar-some]="group.cvss > 0"
                 [style.--size]="size(group.cvss)"
                 ><span class="bar-value">{{ format(group.cvss) }}</span></span
               >
               @if (group.hermes !== null) {
                 <span
-                  class="bar bar-hermes"
+                  class="bar hermes"
                   [class.bar-some]="group.hermes > 0"
                   [style.--size]="size(group.hermes)"
                   ><span class="bar-value">{{ format(group.hermes) }}</span></span
@@ -61,12 +61,11 @@
             <span class="chart-tip">
               <strong>{{ group.label }}</strong>
               <span class="tip-row"
-                ><span class="key key-cvss"></span>CVSS <b>{{ format(group.cvss) }}</b></span
+                ><span class="swatch cvss"></span>CVSS <b>{{ format(group.cvss) }}</b></span
               >
               @if (group.hermes !== null) {
                 <span class="tip-row"
-                  ><span class="key key-hermes"></span>Hermes
-                  <b>{{ format(group.hermes) }}</b></span
+                  ><span class="swatch hermes"></span>Hermes <b>{{ format(group.hermes) }}</b></span
                 >
               } @else {
                 <span class="tip-note"

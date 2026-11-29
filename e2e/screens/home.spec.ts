@@ -70,6 +70,28 @@ test.describe('home as reader', () => {
       `${new Intl.NumberFormat('es-MX').format(hermes)} hallazgo`,
     );
 
+    // The bars are drawn, not just named: every bar and legend sample is painted in its series colour (the two
+    // differ) and a bar with findings has a height.
+    const paint = (selector: string) =>
+      chart.locator(selector).evaluateAll((items) =>
+        items.map((item) => ({
+          series: item.classList.contains('cvss') ? 'cvss' : 'hermes',
+          colour: getComputedStyle(item).backgroundColor,
+          height: item.getBoundingClientRect().height,
+          value: Number((item.textContent ?? '').replace(/,/g, '')),
+        })),
+      );
+    const samples = await paint('.chart-legend .swatch');
+    const bars = await paint('.chart-plot .bar');
+    const transparent = /^(transparent|rgba\(0, 0, 0, 0\))$/;
+    for (const item of [...samples, ...bars]) expect(item.colour).not.toMatch(transparent);
+    expect(samples.map((sample) => sample.series)).toEqual(['cvss', 'hermes']);
+    expect(samples[0].colour).not.toBe(samples[1].colour);
+    for (const bar of bars) {
+      expect(bar.colour).toBe(samples[bar.series === 'cvss' ? 0 : 1].colour);
+      if (bar.value > 0) expect(bar.height, 'a bar with findings has a height').toBeGreaterThan(0);
+    }
+
     // Keyboard: a group takes the focus and shows its tooltip; Escape hides it without moving the focus.
     const first = groups.first();
     await first.focus();

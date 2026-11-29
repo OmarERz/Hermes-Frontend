@@ -37,7 +37,7 @@ function groups(element: HTMLElement): string[] {
 }
 
 function values(element: HTMLElement, series: 'cvss' | 'hermes'): number[] {
-  return Array.from(element.querySelectorAll(`.bar-${series} .bar-value`)).map((value) =>
+  return Array.from(element.querySelectorAll(`.bar.${series} .bar-value`)).map((value) =>
     Number((value.textContent ?? '').replace(/,/g, '')),
   );
 }
@@ -58,7 +58,7 @@ describe('CvssHermesChart', () => {
     expect(
       Array.from(element.querySelectorAll('.chart-label')).map((label) => label.textContent),
     ).toEqual(['Baja', 'Media', 'Alta', 'Crítica', 'Sin CVSS']);
-    expect(element.querySelector('[data-group="unrated"] .bar-hermes')).toBeNull();
+    expect(element.querySelector('[data-group="unrated"] .bar.hermes')).toBeNull();
     expect(element.querySelector('.chart-note')).toBeNull();
   });
 
@@ -75,9 +75,9 @@ describe('CvssHermesChart', () => {
 
   it('sizes every bar against the tallest one', async () => {
     const { element } = await render(() => of(SUMMARY));
-    const low = element.querySelector<HTMLElement>('[data-group="low"] .bar-hermes');
-    const high = element.querySelector<HTMLElement>('[data-group="high"] .bar-cvss');
-    const medium = element.querySelector<HTMLElement>('[data-group="medium"] .bar-cvss');
+    const low = element.querySelector<HTMLElement>('[data-group="low"] .bar.hermes');
+    const high = element.querySelector<HTMLElement>('[data-group="high"] .bar.cvss');
+    const medium = element.querySelector<HTMLElement>('[data-group="medium"] .bar.cvss');
     expect(low?.style.getPropertyValue('--size')).toBe('100%');
     expect(high?.style.getPropertyValue('--size')).toBe('0.6%');
     expect(medium?.style.getPropertyValue('--size')).toBe('0%');
@@ -123,6 +123,45 @@ describe('CvssHermesChart', () => {
     first?.dispatchEvent(new Event('pointerenter'));
     await fixture.whenStable();
     expect(plot.classList).not.toContain('tip-hidden');
+  });
+
+  it('keeps the chart, with its note, when every current finding is off the bars', async () => {
+    // Only findings with CVSS 0.0: nothing to draw, but they are evaluated findings, not an empty screen.
+    let view = await render(() =>
+      of({ ...SUMMARY, reclassification_matrix: {}, unrated_by_level: {}, funnel: { raw: 2 } }),
+    );
+    expect(view.element.querySelector('app-async-state')).toBeNull();
+    expect(view.element.querySelector('.chart-note')?.textContent).toContain(
+      '2 hallazgos con CVSS 0.0',
+    );
+    TestBed.resetTestingModule();
+    // An older backend whose current findings all lack a CVSS: the plot stays, with the note of the missing field.
+    const older: ComparisonSummary = {
+      ...SUMMARY,
+      reclassification_matrix: {},
+      funnel: { raw: 5 },
+    };
+    delete older.unrated_by_level;
+    view = await render(() => of(older));
+    expect(view.element.querySelectorAll('.chart-hit')).toHaveLength(4);
+    expect(view.element.querySelector('.chart-note')?.textContent).toContain(
+      'todavía no informa los hallazgos sin CVSS',
+    );
+  });
+
+  it('paints every bar and legend sample with the class of its series', async () => {
+    const { element } = await render(() => of(SUMMARY));
+    const series = (selector: string) =>
+      Array.from(element.querySelectorAll(selector)).map((item) =>
+        item.classList.contains('cvss')
+          ? 'cvss'
+          : item.classList.contains('hermes')
+            ? 'hermes'
+            : '',
+      );
+    expect(series('.chart-legend .swatch')).toEqual(['cvss', 'hermes']);
+    expect(series('[data-group="high"] .bar')).toEqual(['cvss', 'hermes']);
+    expect(series('[data-group="unrated"] .bar')).toEqual(['cvss']);
   });
 
   it('shows the loading state while the summary loads', async () => {

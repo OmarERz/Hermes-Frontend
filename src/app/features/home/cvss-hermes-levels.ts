@@ -24,6 +24,8 @@ export interface LevelComparison {
   total: number;
   /** Current findings on neither side (a CVSS of 0.0 has no level); 0 when the backend cannot tell. */
   outside: number;
+  /** Every current finding (`funnel.raw`, 0 when absent): the chart is empty only when this and `total` are 0. */
+  raw: number;
 }
 
 /** One group of bars: a level, or «Sin CVSS» (the CVSS side only). */
@@ -76,9 +78,10 @@ export function compareLevels(summary: LevelSummary): LevelComparison {
     }
   }
   const total = sum(hermes);
+  const raw = count(summary.funnel?.['raw']);
   // Without `unrated_by_level` the gap to `funnel.raw` is the findings without CVSS, which the chart already notes.
-  const outside = unrated === null ? 0 : Math.max(0, count(summary.funnel?.['raw']) - total);
-  return { cvss, hermes, unrated, total, outside };
+  const outside = unrated === null ? 0 : Math.max(0, raw - total);
+  return { cvss, hermes, unrated, total, outside, raw };
 }
 
 /** The groups from the lowest level to the highest, as people read a scale, then «Sin CVSS» when it is known. */

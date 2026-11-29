@@ -66,7 +66,10 @@ export class CvssHermesChart {
     const status = this.summary.status();
     if (status === 'idle' || status === 'loading') return 'loading';
     if (status === 'error') return 'error';
-    return this.comparison()?.total ? null : 'empty';
+    // Empty only with no current findings at all: findings the bars cannot place (no CVSS on an older backend, or a
+    // CVSS of 0.0) still show the chart with its note.
+    const comparison = this.comparison();
+    return comparison && (comparison.total > 0 || comparison.raw > 0) ? null : 'empty';
   });
 
   readonly describe = describeGroup;

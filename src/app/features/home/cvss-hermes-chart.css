@@ -41,6 +41,7 @@ p {
   margin-top: var(--space-3);
 }
 .chart-legend {
+  justify-content: flex-start;
   gap: var(--space-4);
   padding: 0;
   list-style: none;
@@ -52,6 +53,7 @@ li,
   gap: var(--space-2);
 }
 .swatch {
+  flex: none;
   width: 12px;
   height: 12px;
   border-radius: var(--radius-xs);
@@ -80,6 +82,7 @@ li,
 }
 .chart-bars {
   display: flex;
+  box-sizing: border-box;
   align-items: flex-end;
   justify-content: center;
   gap: var(--space-0-5);
