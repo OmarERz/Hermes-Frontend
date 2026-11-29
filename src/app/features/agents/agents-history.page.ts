@@ -20,6 +20,7 @@ import {
 import { BannerPagina } from '../../componentes/banner-pagina/banner-pagina';
 import { AsyncStateComponent } from '../../shared/async-state.component';
 import { CursorPager } from '../../shared/cursor-pager';
+import { DateInput } from '../../shared/date-input';
 import { formatDateTime, formatShortDateTime } from '../../shared/labels';
 import { ScrollFade } from '../../shared/scroll-fade.directive';
 import {
@@ -111,6 +112,7 @@ export function eventDetail(event: HistoryEvent): { term: string; value: string 
   selector: 'app-agents-history-page',
   imports: [
     FormsModule,
+    DateInput,
     BannerPagina,
     AsyncStateComponent,
     JudgeReview,

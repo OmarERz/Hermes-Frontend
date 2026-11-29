@@ -9,6 +9,7 @@ import {
 } from '@lucide/angular';
 import { AsyncStateComponent } from '../../shared/async-state.component';
 import { CursorPager } from '../../shared/cursor-pager';
+import { DateInput } from '../../shared/date-input';
 import { formatDateTime, formatShortDateTime } from '../../shared/labels';
 import { ColumnsToggle } from '../../shared/columns-toggle';
 import { ScrollFade } from '../../shared/scroll-fade.directive';
@@ -65,6 +66,7 @@ export function reviewRow(review: LlmReview) {
   selector: 'app-reviews-log',
   imports: [
     FormsModule,
+    DateInput,
     RouterLink,
     AsyncStateComponent,
     ColumnsToggle,

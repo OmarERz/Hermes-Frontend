@@ -231,7 +231,9 @@ describe('AgentsHistoryPage', SCREEN, () => {
   it('filters by dates, type and final state from the first page, and clears the filters', async () => {
     const service = new FakeService();
     const { fixture, element } = await render(service);
-    const [from, to] = Array.from(element.querySelectorAll('.filters input')) as HTMLInputElement[];
+    const [from, to] = Array.from(
+      element.querySelectorAll('.filters .date-input-text'),
+    ) as HTMLInputElement[];
     const [type, status] = Array.from(
       element.querySelectorAll('.filters select'),
     ) as HTMLSelectElement[];
